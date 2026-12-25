@@ -1,0 +1,1657 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>夜市合味摊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2b1a12; --cream:#fff6e3; --paper:#ffedcb; --red:#e2483d; --red-d:#b92f28;
+  --gold:#ffb52e; --gold-d:#e08a00; --teal:#1f9d8f; --wood:#8a5a33; --wood-d:#5f3c20;
+  --sky1:#141b3d; --sky2:#2b2a5e; --sky3:#6b3a6e; --panel:rgba(43,26,18,.88);
+  --shadow:0 10px 28px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC",system-ui,sans-serif;color:var(--cream);
+  min-height:100dvh;overflow-x:hidden;
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(255,181,46,.20), transparent 60%),
+    radial-gradient(700px 500px at 8% 0%, rgba(226,72,61,.18), transparent 60%),
+    linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,var(--sky3) 78%,#3a2340 100%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer;border:0;min-height:38px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- 夜空背景 ---------- */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.moon{position:absolute;top:26px;right:5%;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 38% 36%,#fffbe9,#ffe9a8 62%,#f5cf6b);
+  box-shadow:0 0 44px 12px rgba(255,224,140,.35)}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.75;animation:tw 2.6s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:.95}}
+.skyline{position:absolute;left:0;right:0;bottom:0;height:118px;opacity:.5}
+.lantern-string{position:absolute;top:-6px;left:0;right:0;height:86px;overflow:hidden}
+.lantern-string svg{width:max(100%,920px);height:100%;overflow:visible;margin-left:50%;transform:translateX(-50%);display:block}
+.lantern{transform-origin:top center;animation:sway 3.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:10px 14px 18px}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:34px}
+.logo{font-family:"ZCOOL KuaiLe",cursive;font-size:clamp(26px,4vw,40px);letter-spacing:2px;color:#ffe9a8;
+  text-shadow:0 2px 0 var(--red-d),0 4px 14px rgba(0,0,0,.5);line-height:1;white-space:nowrap}
+.logo small{display:block;font-family:"Noto Sans SC";font-size:11px;letter-spacing:4px;color:#ffd9c2;text-shadow:none;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1.5px solid rgba(255,214,150,.45);
+  border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;box-shadow:var(--shadow);min-height:38px}
+.pill svg{width:18px;height:18px;flex:none}
+.pill .num{font-variant-numeric:tabular-nums;color:#ffe9a8}
+.hearts{letter-spacing:2px;color:#ff7a6e;font-size:16px}
+.hearts .off{color:rgba(255,255,255,.25)}
+.hud .spacer{flex:1}
+.icon-btn{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#fff6e3,#ffe3b3);
+  color:var(--ink);font-weight:800;font-size:13.5px;border-radius:12px;padding:7px 12px;
+  box-shadow:0 3px 0 #c98f3d,0 6px 14px rgba(0,0,0,.3);transition:transform .08s}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #c98f3d}
+.icon-btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn svg{width:17px;height:17px}
+.fps{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
+
+/* ---------- 主布局 ---------- */
+.stage{display:grid;grid-template-columns:238px minmax(0,1fr) 196px;gap:14px;margin-top:12px;align-items:start}
+.panel{background:linear-gradient(180deg,rgba(58,35,22,.94),rgba(43,26,18,.94));
+  border:2px solid rgba(255,214,150,.35);border-radius:18px;box-shadow:var(--shadow);padding:12px}
+.panel h2{margin:0 0 10px;font-size:15px;letter-spacing:2px;color:#ffd9a0;display:flex;align-items:center;gap:7px}
+.panel h2::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,181,46,.7),transparent)}
+
+/* 食客 */
+.queue{display:flex;flex-direction:column;gap:10px}
+.customer{position:relative;display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,#fff8ea,#ffeccb);
+  color:var(--ink);border-radius:14px;padding:6px 8px 12px;border:2px solid transparent;transition:border-color .15s,transform .15s;min-height:62px}
+.customer.vip{border-color:var(--gold);background:linear-gradient(180deg,#fff3d0,#ffe3a1);box-shadow:0 0 0 2px rgba(255,181,46,.35)}
+.vip-badge{position:absolute;top:-8px;right:8px;background:var(--red);color:#fff;font-size:10.5px;font-weight:900;
+  border-radius:999px;padding:1px 8px;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}
+.order-icons{display:flex;gap:4px;flex:none}
+.customer .order-ic{position:relative}
+.customer .order-ic.done{opacity:.45}
+.customer .order-ic.done::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900;color:var(--teal)}
+.chain-tag{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:999px;padding:0 6px;line-height:15px;vertical-align:1px}
+.patience-num{font-size:11px;font-weight:900;color:#b94a2e;font-variant-numeric:tabular-nums}
+.rush-banner{margin-top:12px;background:linear-gradient(90deg,#b92f28,#e2483d 55%,#ff8a5c);border-radius:14px;
+  padding:9px 16px;font-weight:900;font-size:15px;box-shadow:var(--shadow);text-align:center;letter-spacing:1px;
+  animation:rushPulse .7s ease-in-out infinite alternate}
+.rush-banner[hidden]{display:none}
+@keyframes rushPulse{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+.customer.match{border-color:var(--teal);box-shadow:0 0 0 3px rgba(31,157,143,.35),0 6px 16px rgba(0,0,0,.25)}
+.customer.drop-ok{transform:scale(1.04);border-color:var(--gold)}
+.customer.angry{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.customer .avatar{width:52px;height:52px;flex:none}
+.customer .who{flex:1;min-width:0}
+.customer .name{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer .want{font-size:12.5px;color:#7a5a35;font-weight:700}
+.customer .order-ic{width:54px;height:54px;flex:none;background:#fff;border-radius:12px;border:2px solid #e0b978;padding:2px}
+.customer .order-ic svg{width:100%;height:100%;display:block}
+.patience{position:absolute;left:10px;right:10px;bottom:6px;height:6px;border-radius:4px;background:rgba(43,26,18,.15);overflow:hidden}
+.patience i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),#57c785);transition:width .2s linear}
+.patience.low i{background:linear-gradient(90deg,var(--red),#ff8a5c)}
+.customer .pad{height:8px}
+
+/* 摊位棋盘 */
+.stall{position:relative}
+.awning{height:44px;border-radius:18px 18px 0 0;position:relative;z-index:2;
+  background:repeating-linear-gradient(90deg,var(--red) 0 44px,#fff3da 44px 88px);
+  box-shadow:0 6px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.awning::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;
+  background:radial-gradient(circle at 22px -2px,transparent 13px,var(--red) 14px);background-size:44px 12px;opacity:.95}
+.awning .sign{background:#3a2317;color:#ffe9a8;font-family:"ZCOOL KuaiLe";font-size:19px;letter-spacing:5px;
+  padding:2px 18px 2px 23px;border-radius:999px;border:2px solid var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.board-wrap{background:linear-gradient(180deg,#a06a3b,#7c4f27 70%,#65401f);border-radius:0 0 18px 18px;
+  padding:22px 14px 14px;box-shadow:var(--shadow);border:2px solid rgba(255,214,150,.3);border-top:0;position:relative}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;position:relative}
+.cell{aspect-ratio:1;border-radius:14px;background:linear-gradient(180deg,rgba(255,246,227,.20),rgba(255,246,227,.08));
+  border:1.5px solid rgba(255,230,190,.28);position:relative;display:flex;align-items:center;justify-content:center}
+.cell.drop-ok{background:rgba(255,181,46,.4);border-color:var(--gold)}
+.item{width:92%;height:92%;border-radius:13px;background:radial-gradient(circle at 50% 32%,#fffdf6,#ffedcb 78%);
+  border:2.5px solid #e8c489;box-shadow:0 4px 10px rgba(0,0,0,.28),inset 0 -4px 0 rgba(224,138,0,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;
+  position:relative;transition:transform .12s;padding:1px}
+.item:active{cursor:grabbing}
+.item svg{width:98%;height:98%;pointer-events:none}
+.item.chain-noodle{background:linear-gradient(180deg,#fff8ea,#ffe9c9)}
+.item.chain-bbq{background:linear-gradient(180deg,#fff2e6,#ffd9bd)}
+.item.chain-drink{background:linear-gradient(180deg,#eefaf6,#cdeedf)}
+.item.chain-takoyaki{background:linear-gradient(180deg,#fff0f4,#ffd9e4)}
+.item.chain-fried{background:linear-gradient(180deg,#fff8dc,#ffe9a8)}
+.item.selected{outline:3px solid var(--teal);outline-offset:1px;transform:translateY(-3px) scale(1.04)}
+.item.hint{animation:hintPulse .55s ease-in-out infinite alternate}
+@keyframes hintPulse{from{box-shadow:0 0 0 2px rgba(255,181,46,.2)}to{box-shadow:0 0 0 6px rgba(255,181,46,.85)}}
+.item.pop{animation:pop .32s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.item.merged{animation:merged .42s cubic-bezier(.2,1.8,.4,1)}
+@keyframes merged{0%{transform:scale(1.35) rotate(-3deg)}100%{transform:scale(1)}}
+.item.obstacle{background:linear-gradient(180deg,#9a8d7d,#776a5a);border-color:#5d5142;cursor:not-allowed}
+.drag-ghost{position:fixed;z-index:60;pointer-events:none;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45));transform:translate(-50%,-58%) scale(1.07) rotate(-2deg)}
+.particle{position:absolute;z-index:5;pointer-events:none;border-radius:50%;animation:burst .7s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.float-txt{position:absolute;z-index:6;pointer-events:none;font-weight:900;color:#ffe9a8;text-shadow:0 2px 6px rgba(0,0,0,.6);
+  animation:floatUp 1.05s ease-out forwards;font-size:17px;white-space:nowrap}
+@keyframes floatUp{to{transform:translateY(-52px);opacity:0}}
+.steam{position:absolute;z-index:1;pointer-events:none;width:10px;height:26px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.5),transparent 70%);animation:steamUp 2.4s ease-in infinite}
+@keyframes steamUp{0%{transform:translateY(0) scale(.6);opacity:0}35%{opacity:.8}100%{transform:translateY(-46px) translateX(6px) scale(1.25);opacity:0}}
+
+/* 右侧操作 */
+.spawn-btn{width:100%;background:linear-gradient(180deg,#ffcf5c,var(--gold) 55%,var(--gold-d));color:#4a2a00;
+  font-family:"ZCOOL KuaiLe";font-size:23px;letter-spacing:3px;border-radius:16px;padding:13px 6px 11px;
+  box-shadow:0 5px 0 #a86a00,0 10px 20px rgba(0,0,0,.35);transition:transform .08s;position:relative}
+.spawn-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a86a00}
+.spawn-btn small{display:block;font-family:"Noto Sans SC";font-size:11.5px;font-weight:700;letter-spacing:1px;opacity:.8;margin-top:2px}
+.spawn-btn.hint{animation:hintPulse .55s ease-in-out infinite alternate}
+.spawn-btn:disabled{opacity:.55;cursor:wait}
+.spawn-btn .next-ic{display:inline-block;width:33px;height:33px;vertical-align:-11px;margin-right:3px;background:#fff8ea;border-radius:8px;padding:1px}
+.spawn-btn .next-ic svg{width:100%;height:100%}
+.tool-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tool-btn{background:rgba(255,246,227,.12);color:var(--cream);border:1.5px solid rgba(255,214,150,.4);
+  border-radius:12px;font-weight:800;font-size:13.5px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tool-btn svg{width:20px;height:20px}
+.tool-btn:active{background:rgba(255,181,46,.35)}
+.tool-btn:disabled{opacity:.4}
+.bin{margin-top:10px;border:2px dashed rgba(255,214,150,.55);border-radius:14px;padding:10px 6px;text-align:center;
+  font-size:13px;font-weight:800;color:#ffd9a0;transition:background .15s,transform .15s;min-height:64px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin svg{width:24px;height:24px}
+.bin.drop-ok{background:rgba(226,72,61,.4);transform:scale(1.03)}
+.bin small{font-weight:500;opacity:.8;font-size:11px}
+.chain-mini{margin-top:12px;font-size:12px;line-height:1.9;color:#ffe3b3}
+.chain-mini b{color:#ffe9a8}
+.progress{height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ff8a5c);border-radius:7px;transition:width .35s}
+.goal-txt{font-size:13px;font-weight:800;color:#ffe9a8}
+
+/* 教学横幅 */
+.tutorial{margin-top:12px;background:linear-gradient(90deg,rgba(31,157,143,.92),rgba(24,122,112,.92));
+  border-radius:14px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px}
+.tutorial .step{background:#fff;color:#14665c;border-radius:999px;padding:1px 10px;font-size:12.5px;flex:none}
+.tutorial[hidden]{display:none}
+.tutorial button{margin-left:auto;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:4px 13px;font-weight:800;font-size:13px;flex:none}
+.rotate-tip{display:none;margin-top:10px;text-align:center;font-size:12.5px;color:#ffd9c2;opacity:.9}
+
+/* 弹窗 */
+.overlay{position:fixed;inset:0;z-index:80;background:rgba(10,8,28,.66);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:linear-gradient(180deg,#fff8ea,#ffe9c4);color:var(--ink);border-radius:22px;max-width:560px;width:100%;
+  max-height:min(88dvh,760px);overflow:auto;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.5);
+  border:3px solid var(--gold);animation:pop .3s cubic-bezier(.2,1.5,.4,1)}
+.modal h2{margin:0 0 6px;font-family:"ZCOOL KuaiLe";font-size:28px;letter-spacing:2px;color:var(--red-d);text-align:center}
+.modal .sub{text-align:center;color:#7a5a35;font-weight:700;font-size:13.5px;margin:0 0 14px}
+.modal p{line-height:1.75;font-size:14.5px}
+.modal .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.big-btn{background:linear-gradient(180deg,#ffcf5c,var(--gold) 55%,var(--gold-d));color:#4a2a00;font-weight:900;
+  font-size:16px;border-radius:14px;padding:11px 22px;box-shadow:0 4px 0 #a86a00}
+.big-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a86a00}
+.ghost-btn{background:#fff;color:var(--ink);font-weight:800;font-size:15px;border-radius:14px;padding:11px 18px;border:2px solid #e8c489}
+.stars{text-align:center;font-size:40px;letter-spacing:8px;color:var(--gold);text-shadow:0 3px 0 #c98f3d}
+.stars .off{color:#e5d3ae;text-shadow:none}
+.codex-chain{margin:14px 0 8px;font-size:16px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px}
+.codex-chain small{font-size:12px;color:#8a6a42;font-weight:700}
+.codex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.codex-card{background:#fff;border:2px solid #f0d9ac;border-radius:14px;padding:8px 4px 6px;text-align:center;position:relative}
+.codex-card svg{width:74px;height:74px}
+.codex-card .nm{font-weight:900;font-size:13px}
+.codex-card .ds{font-size:11px;color:#8a6a42;line-height:1.45;margin-top:2px}
+.codex-card.locked{opacity:.45;filter:grayscale(.8)}
+.codex-card.focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(31,157,143,.35)}
+.codex-arrow{align-self:center;text-align:center;color:#c98f3d;font-weight:900}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-height:300px;overflow:auto;padding:2px}
+.level-btn{background:#fff;border:2px solid #f0d9ac;border-radius:13px;font-weight:900;font-size:16px;padding:11px 0;color:var(--ink)}
+.level-btn.cur{background:var(--gold);border-color:var(--gold-d)}
+.level-btn small{display:block;font-size:10.5px;font-weight:700;color:#8a6a42}
+textarea.savebox{width:100%;min-height:84px;border-radius:12px;border:2px solid #e8c489;padding:10px;font-size:12px;
+  font-family:ui-monospace,monospace;resize:vertical;background:#fff;color:var(--ink)}
+.help-list{margin:0;padding-left:20px;line-height:1.9;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);z-index:90;background:rgba(43,26,18,.95);color:#ffe9a8;font-weight:800;
+  padding:11px 20px;border-radius:999px;border:1.5px solid rgba(255,214,150,.6);box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;font-size:14.5px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:980px){
+  .stage{grid-template-columns:196px minmax(0,1fr) 168px;gap:10px}
+  .customer .avatar{width:42px;height:42px}
+  .customer .order-ic{width:42px;height:42px}
+}
+@media (max-width:760px){
+  .moon{width:42px;height:42px;top:118px;right:10px;opacity:.8}
+  .fps{display:none}
+  .pill{padding:4px 10px;font-size:13px}
+  .wrap{padding:8px 10px 16px}
+  .hud{margin-top:30px;gap:7px}
+  .logo{font-size:26px}
+  .stage{grid-template-columns:1fr;gap:10px}
+  .queue{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .customer{flex-direction:row;text-align:left;gap:6px;padding:6px 7px 12px;min-height:0}
+  .customer .avatar{width:33px;height:33px}
+  .customer .order-ic{width:38px;height:38px}
+  .customer .name{font-size:13px}
+  .customer .want{font-size:11px}
+  .panel{padding:10px}
+  .side-panel .tool-row{grid-template-columns:repeat(4,1fr)}
+  .chain-mini{display:none}
+  .rotate-tip{display:block}
+  .codex-grid{grid-template-columns:repeat(2,1fr)}
+  .level-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hud{margin-top:8px}
+  .logo{font-size:24px}.logo small{display:none}
+  .lantern-string{height:52px}
+  .stage{grid-template-columns:210px minmax(0,1fr) 172px;margin-top:8px}
+  .board-wrap{padding:18px 10px 10px}
+  .board{gap:6px;max-width:calc((100dvh - 168px)*1.25);margin:0 auto}
+  .customer{min-height:62px;padding:6px 8px}
+  .customer .avatar{width:40px;height:40px}
+  .tutorial{margin-top:8px;padding:7px 14px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="moon"></div>
+  <div id="stars"></div>
+  <div class="lantern-string" id="lanterns"></div>
+  <svg class="skyline" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path d="M0 120 V70 h60 V45 h45 v35 h55 V30 h40 v50 h70 V55 h50 v25 h60 V38 h48 v42 h66 V60 h54 v20 h62 V34 h44 v46 h70 V58 h52 v22 h64 V42 h46 v38 h68 V62 h56 v18 h60 V36 h42 v44 h72 V56 h50 v24 h58 V120 Z" fill="#1a1440"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header class="hud">
+    <div class="logo">夜市合味摊<small>合 味 迎 客 · 招 牌 面 馆</small></div>
+    <span class="pill" id="pill-level" title="当前关卡"></span>
+    <span class="pill" title="金币"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb52e" stroke="#c97e00" stroke-width="2"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#fff3da" stroke="#c97e00" stroke-width="1.6"/></svg><span class="num" id="coins">0</span></span>
+    <span class="pill" title="得分">得分 <span class="num" id="score">0</span></span>
+    <span class="pill hearts" id="hearts" title="口碑"></span>
+    <span class="spacer"></span>
+    <span class="fps" id="fps" title="帧率"></span>
+    <button class="icon-btn" id="btn-undo" type="button"></button>
+    <button class="icon-btn" id="btn-codex" type="button"></button>
+    <button class="icon-btn" id="btn-levels" type="button"></button>
+    <button class="icon-btn" id="btn-sound" type="button" aria-label="音效开关"></button>
+    <button class="icon-btn" id="btn-pause" type="button"></button>
+  </header>
+
+  <div class="tutorial" id="tutorial" hidden>
+    <span class="step" id="tut-step">第 1 步</span>
+    <span id="tut-text"></span>
+    <button type="button" id="tut-skip">跳过教学</button>
+  </div>
+  <div class="rush-banner" id="rush-banner" hidden>🔥 高峰期到了！食客耐心掉得飞快，手脚麻利点！</div>
+  <div class="rotate-tip">横屏游玩体验更佳，把手机转过来试试</div>
+
+  <main class="stage">
+    <section class="panel" aria-label="排队食客">
+      <h2 id="queue-title">排队食客</h2>
+      <div class="queue" id="queue"></div>
+      <div style="margin-top:12px">
+        <div class="goal-txt" id="goal-txt"></div>
+        <div class="progress"><i id="goal-bar" style="width:0%"></i></div>
+      </div>
+    </section>
+
+    <section class="stall" aria-label="摊位操作台">
+      <div class="awning"><span class="sign">合味摊</span></div>
+      <div class="board-wrap" id="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="合成操作台，5 列 4 行"></div>
+      </div>
+    </section>
+
+    <section class="panel side-panel" aria-label="操作">
+      <button class="spawn-btn" id="btn-spawn" type="button">取 材<small>下一份食材上台（空格）</small></button>
+      <div class="tool-row">
+        <button class="tool-btn" id="btn-hint" type="button"></button>
+        <button class="tool-btn" id="btn-help" type="button"></button>
+        <button class="tool-btn" id="btn-save" type="button"></button>
+        <button class="tool-btn" id="btn-restart" type="button"></button>
+      </div>
+      <div class="bin" id="bin" data-bin="1" role="button" tabindex="0" aria-label="回收箱，拖入或点选后点击可回收食材">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+        回收箱<small>拖进来换金币，腾格子</small>
+      </div>
+      <div class="chain-mini" id="chain-mini"></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" id="modal"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= 数据 ================= */
+/* 五条合成链：面食 / 烧烤 / 炸串 / 饮品 / 章鱼小丸子，各自逐级合成、各自接单 */
+var CHAINS = {
+  noodle:{label:"面食", tag:"面", color:"#e2483d", tint:"#ffe9c9", unlock:1, items:[null,
+    {name:"面团",desc:"揉好的面团，合成的起点",price:2},
+    {name:"手擀面",desc:"现擀的面条，筋道弹牙",price:5},
+    {name:"清汤面",desc:"一碗清汤，暖胃暖心",price:11},
+    {name:"葱花汤面",desc:"撒一把葱花，香气扑鼻",price:23},
+    {name:"牛肉面",desc:"大块牛肉，夜市人气王",price:47},
+    {name:"红烧牛肉面",desc:"红汤浓郁，排队也要吃",price:95},
+    {name:"招牌牛肉面",desc:"合味摊的镇摊之宝",price:190},
+    {name:"夜市全家福",desc:"满汉全席一碗装，传说级",price:380}]},
+  bbq:{label:"烧烤", tag:"烤", color:"#e86a2e", tint:"#ffd9bd", unlock:2, items:[null,
+    {name:"生肉串",desc:"腌好的肉串，等着上炭火",price:3},
+    {name:"烤肉串",desc:"滋滋冒油，香气四溢",price:7},
+    {name:"孜然肉串",desc:"撒满孜然，夜市灵魂",price:15},
+    {name:"蜜汁烤翅",desc:"刷了蜂蜜，焦香微甜",price:31},
+    {name:"烤羊排",desc:"外焦里嫩，配蒜片绝了",price:63},
+    {name:"招牌烤全拼",desc:"一盘装下整个烧烤摊",price:130}]},
+  drink:{label:"饮品", tag:"饮", color:"#1f9d8f", tint:"#cdeedf", unlock:3, items:[null,
+    {name:"柠檬片",desc:"现切柠檬，酸爽开胃",price:2},
+    {name:"柠檬水",desc:"冰镇柠檬水，解腻神器",price:6},
+    {name:"酸梅汤",desc:"老北京味儿，酸甜冰爽",price:13},
+    {name:"珍珠奶茶",desc:"Q弹珍珠，快乐源泉",price:27},
+    {name:"杨枝甘露",desc:"芒果西柚，颜值担当",price:55},
+    {name:"夜市特调",desc:"老板秘方，喝了还想喝",price:115}]},
+  takoyaki:{label:"小丸子", tag:"丸", color:"#e86a92", tint:"#ffd9e4", unlock:4, items:[null,
+    {name:"丸子面糊",desc:"调好的面糊，藏着章鱼粒",price:3},
+    {name:"章鱼小丸子",desc:"外脆内软，一口一个",price:7},
+    {name:"海苔小丸子",desc:"撒满海苔碎和木鱼花",price:15},
+    {name:"芝士小丸子",desc:"拉丝芝士，趁热吃",price:31},
+    {name:"明太子小丸子",desc:"咸鲜微辣，高级感拉满",price:63},
+    {name:"小丸子拼盘",desc:"四种口味一盒装",price:130}]},
+  fried:{label:"炸串", tag:"炸", color:"#c99700", tint:"#ffe9a8", unlock:5, items:[null,
+    {name:"面筋串",desc:"刷好酱的面筋，等着下锅",price:2},
+    {name:"炸面筋",desc:"外酥里嫩，酱香浓郁",price:6},
+    {name:"炸年糕",desc:"外脆内糯，甜辣口",price:13},
+    {name:"炸鸡柳",desc:"金黄酥脆，撒孜然粉",price:27},
+    {name:"炸串拼盘",desc:"荤素搭配，一把过瘾",price:55},
+    {name:"黄金炸串塔",desc:"堆成小山，拍照神器",price:115}]}
+};
+var CHAIN_KEYS = ["noodle","bbq","drink","takoyaki","fried"];
+function chainMax(chain){ return CHAINS[chain].items.length - 1; }
+function foodName(chain,lv){ return CHAINS[chain].items[lv].name; }
+function foodPrice(chain,lv){ return CHAINS[chain].items[lv].price; }
+var MAX_LV = 8, COLS = 5, ROWS = 4, CELLS = COLS * ROWS;
+var CUSTOMER_TYPES = [
+  {name:"小美", skin:"#ffd9b8", hair:"#5a3a22", style:"bun",   cloth:"#e2483d"},
+  {name:"阿强", skin:"#f2c294", hair:"#26221f", style:"spiky", cloth:"#2b6cb0"},
+  {name:"奶奶", skin:"#f7d7b5", hair:"#d9d9d9", style:"bun",   cloth:"#6b4fa1"},
+  {name:"大叔", skin:"#e8b184", hair:"#3a3a3a", style:"bald",  cloth:"#1f9d8f"},
+  {name:"小杰", skin:"#ffd9b8", hair:"#8a4b1f", style:"cap",   cloth:"#ffb52e"},
+  {name:"阿琳", skin:"#ffe3c4", hair:"#26221f", style:"long",  cloth:"#e86a92"},
+  {name:"老王", skin:"#eebd93", hair:"#4a4a4a", style:"flat",  cloth:"#4a7c59"},
+  {name:"朵朵", skin:"#ffe3c4", hair:"#7a3b2e", style:"twin",  cloth:"#57b8d6"}
+];
+var PRAISE = ["太好吃了！","就是这个味儿！","老板，手艺绝了！","明天还来！","香迷糊了！","这碗面值了！"];
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+var ICONS = {
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>撤销',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z"/><path d="M4 17a3 3 0 0 1 3-3h13"/></svg>图鉴',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor" stroke="none"/></svg>关卡',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>暂停',
+  soundOn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4h4l6 5V5L8 10H4Z" fill="currentColor" stroke="none"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4h4l6 5V5L8 10H4Z" fill="currentColor" stroke="none"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1.1 2.1h-4.8c-.1-.9-.4-1.6-1.1-2.1A6 6 0 0 1 12 3Z"/></svg>提示',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 13v1.5"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor" stroke="none"/></svg>玩法',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>存档',
+  restart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg>重开'
+};
+
+/* ================= 食物 / 人物 SVG ================= */
+/* 每种吃食一个一眼能认的长相：面团是面团、烤串是烤串，
+   五条链轮廓互不相同，同一条链每一级也换样子（生→熟→加料→拼盘） */
+function foodSVG(chain, lv){
+  if(typeof chain==="number"){ lv=chain; chain="noodle"; }
+  var O='<svg viewBox="0 0 80 80" aria-hidden="true">', E='</svg>';
+  function flame(x,y){
+    return '<path d="M'+x+' '+y+'c-6-6-3-12 2-18 1 4 3 6 5 8 3-3 3-7 2-10 7 7 8 15 2 20-3 3-8 3-11 0Z" fill="#ff7a2e"/>'
+      + '<path d="M'+(x+5)+' '+(y-1)+'c-3-3-1-7 2-11 3 4 4 8 1 11-1 1-2 1-3 0Z" fill="#ffc93c"/>';
+  }
+  function spark(x,y,c){
+    return '<path d="M'+x+' '+(y-6)+'l1.8 4.2L'+(x+6)+' '+y+'l-4.2 1.8L'+x+' '+(y+6)+'l-1.8-4.2L'+(x-6)+' '+y+'l4.2-1.8Z" fill="'+(c||"#ffb52e")+'"/>';
+  }
+  function smoke(x,y){
+    return '<path d="M'+x+' '+y+'q-4-6 0-11M'+(x+13)+' '+y+'q-4-6 0-11" fill="none" stroke="rgba(120,130,150,.8)" stroke-width="2.8" stroke-linecap="round"/>';
+  }
+
+  /* ---------- 面食：面团 → 面条 → 一碗碗面 ---------- */
+  if(chain==="noodle"){
+    var board='<rect x="8" y="58" width="64" height="11" rx="5" fill="#b97f45" stroke="#8a5a33" stroke-width="2.5"/>'
+      + '<path d="M14 63.5h52" stroke="#9c6a36" stroke-width="2" stroke-linecap="round"/>';
+    if(lv===1){ /* 面团：案板上一团揉好的面，旁边擀面杖、撒着面粉 */
+      return O
+        + '<g transform="rotate(-16 56 14)"><rect x="36" y="9" width="38" height="10" rx="5" fill="#d9a05e" stroke="#a8732f" stroke-width="2.4"/>'
+        + '<path d="M30 14h6M74 14h5" stroke="#a8732f" stroke-width="4" stroke-linecap="round"/></g>'
+        + board
+        + '<path d="M17 59c-3-17 8-31 23-31s26 14 23 31c-15 5-31 5-46 0Z" fill="#f6dcab" stroke="#c98f3d" stroke-width="3"/>'
+        + '<path d="M26 44q6-8 14-9M34 35q8-1 14 5M25 53q15 4 30 0" fill="none" stroke="#ddb26f" stroke-width="3" stroke-linecap="round"/>'
+        + '<ellipse cx="31" cy="40" rx="7" ry="4.4" fill="rgba(255,255,255,.75)" transform="rotate(-24 31 40)"/>'
+        + '<g fill="#fff" stroke="#e3c58f" stroke-width="1.4"><circle cx="13" cy="54" r="2.6"/><circle cx="68" cy="52" r="2.2"/><circle cx="63" cy="57" r="1.8"/><circle cx="18" cy="49" r="1.8"/></g>'
+        + E;
+    }
+    if(lv===2){ /* 手擀面：筷子挑起一束面条，案板上堆着面 */
+      var strands='<g fill="none" stroke="#f0bd4a" stroke-width="4" stroke-linecap="round">'
+        + '<path d="M36 22q-5 13-1 26"/><path d="M43 21q-3 14 0 27"/><path d="M50 22q-1 13 2 25"/></g>'
+        + '<g fill="none" stroke="#ffd97a" stroke-width="2.2" stroke-linecap="round">'
+        + '<path d="M39.5 22q-4 13-1 25"/><path d="M46.5 21q-2 14 1 26"/></g>';
+      var pile='<g fill="none" stroke-linecap="round">'
+        + '<path d="M16 58q12-9 24 0t24 0" stroke="#d99a2b" stroke-width="6.4"/>'
+        + '<path d="M19 50q10-8 21 0t21 0" stroke="#f0bd4a" stroke-width="5.6"/>'
+        + '<path d="M24 43q8-6 16 0t16 0" stroke="#ffd97a" stroke-width="4.8"/></g>';
+      return O + board + pile + strands
+        + '<path d="M58 6 42 24M68 9 49 25" stroke="#8a5a33" stroke-width="3.6" stroke-linecap="round"/>' + E;
+    }
+    var steam='<path d="M26 18q-4-6 0-11M38 19q-4-6 0-11" fill="none" stroke="rgba(120,160,195,.85)" stroke-width="2.8" stroke-linecap="round"/>';
+    var chop='<path d="M56 6 43 28M65 9 50 29" stroke="#8a5a33" stroke-width="3.6" stroke-linecap="round"/>';
+    var noodles='<path d="M22 31q6-6 12 0t12 0 12 0" fill="none" stroke="#ffe6a3" stroke-width="3.8" stroke-linecap="round"/>'
+      + '<path d="M26 35.5q5-5 10 0t10 0 9 0" fill="none" stroke="#ffd97a" stroke-width="3.2" stroke-linecap="round"/>';
+    var onion='<g fill="none" stroke="#2e9e4f" stroke-width="2.4"><circle cx="29" cy="30" r="2.8"/><circle cx="41" cy="34" r="2.8"/><circle cx="52" cy="29" r="2.8"/><circle cx="35" cy="27" r="2.3"/><circle cx="47" cy="34" r="2.3"/></g>';
+    var beef='<g><ellipse cx="29" cy="28" rx="8" ry="5.4" fill="#8a4a2b" transform="rotate(-14 29 28)"/>'
+      + '<ellipse cx="29" cy="28" rx="4.6" ry="2.8" fill="#b97a4e" transform="rotate(-14 29 28)"/>'
+      + '<ellipse cx="52" cy="27" rx="8" ry="5.4" fill="#9c5733" transform="rotate(12 52 27)"/>'
+      + '<ellipse cx="52" cy="27" rx="4.6" ry="2.8" fill="#c98a5a" transform="rotate(12 52 27)"/></g>';
+    var egg='<ellipse cx="41" cy="29" rx="8.6" ry="5.8" fill="#fff6e3" stroke="#e8c489" stroke-width="1.6"/><circle cx="41" cy="29" r="3.2" fill="#ffb52e"/>';
+    var chili='<g><circle cx="24" cy="34" r="3" fill="#e2483d"/><circle cx="24" cy="34" r="1.3" fill="#ffd9c2"/>'
+      + '<circle cx="58" cy="33" r="3" fill="#e2483d"/><circle cx="58" cy="33" r="1.3" fill="#ffd9c2"/>'
+      + '<circle cx="47" cy="24" r="2.5" fill="#e2483d"/><circle cx="47" cy="24" r="1.1" fill="#ffd9c2"/></g>';
+    var shrimp='<path d="M22 22q9-8 15-1-7 2-8 7-6-1-7-6Z" fill="#ff9d7a" stroke="#e8734a" stroke-width="1.8"/>'
+      + '<path d="M58 20q8 5 4 13-6-4-10-2 3-5 6-11Z" fill="#ff8a5c" stroke="#e8734a" stroke-width="1.8"/>';
+    var greens='<path d="M18 31q7-9 14-3-6 7-14 3ZM47 37q9-6 14 1-8 5-14-1Z" fill="#57c785" stroke="#2e9e4f" stroke-width="1.6"/>';
+    function bowl(body,rim,soup,extra){
+      return O + steam + chop
+        + '<ellipse cx="40" cy="32" rx="31" ry="9" fill="'+rim+'"/>'
+        + '<ellipse cx="40" cy="31" rx="26.5" ry="7" fill="'+soup+'"/>'
+        + extra
+        + '<path d="M9 34h62c-1 18-13 31-31 31S10 52 9 34Z" fill="'+body+'"/>'
+        + '<path d="M9 34h62c-.3 4.4-1.2 8.6-3 12.4H12C10.2 42.6 9.3 38.4 9 34Z" fill="rgba(255,255,255,.30)"/>'
+        + '<rect x="28" y="66" width="24" height="5.4" rx="2.7" fill="'+rim+'"/>' + E;
+    }
+    if(lv===3) return bowl("#57b8d6","#2b7ea6","#ffeec2", noodles);
+    if(lv===4) return bowl("#3fae5a","#277a3e","#ffedb8", noodles+onion);
+    if(lv===5) return bowl("#e86a4a","#b94a2e","#f7d9a0", noodles+beef+onion);
+    if(lv===6) return bowl("#c23b2e","#8f271d","#e88a4a", noodles+beef+chili+onion);
+    if(lv===7) return bowl("#8a4fa1","#c99700","#f2c879", noodles+beef+egg+chili+onion);
+    return O + spark(13,16) + spark(67,13) + chop
+      + '<ellipse cx="40" cy="33" rx="32" ry="9.6" fill="#c99700"/>'
+      + '<ellipse cx="40" cy="32" rx="27.5" ry="7.4" fill="#f7c873"/>'
+      + noodles+shrimp+beef+egg+greens+onion+chili
+      + '<path d="M8 35h64c-1 19-14 32-32 32S9 54 8 35Z" fill="#e2483d"/>'
+      + '<path d="M8 35h64c-.3 4.6-1.3 9-3.2 13H11.2C9.3 44 8.3 39.6 8 35Z" fill="#ffb52e"/>'
+      + '<circle cx="40" cy="57" r="5.6" fill="#ffe9a8"/><rect x="27" y="68" width="26" height="5.4" rx="2.7" fill="#c99700"/>' + E;
+  }
+
+  /* ---------- 烧烤：竹签串肉，生粉红、熟焦香 ---------- */
+  if(chain==="bbq"){
+    function meatSkewer(x,rot,c1,c2,raw){
+      var chunks="";
+      [13,28,43].forEach(function(y,i){
+        chunks += '<rect x="'+(x-9.5)+'" y="'+y+'" width="19" height="13.5" rx="5.5" fill="'+(i%2?c2:c1)+'" stroke="rgba(90,45,20,.45)" stroke-width="1.6"/>'
+          + (raw
+            ? '<path d="M'+(x-7)+' '+(y+4)+'q7 3 14 0" fill="none" stroke="#ffd9d2" stroke-width="2.6" stroke-linecap="round"/>'
+            : '<path d="M'+(x-6)+' '+(y+3)+'l4 7M'+(x+1)+' '+(y+3)+'l4 7" stroke="#5a3018" stroke-width="2.2" stroke-linecap="round"/>');
+      });
+      return '<g transform="rotate('+rot+' '+x+' 42)">'
+        + '<path d="M'+x+' 4v70" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+        + '<path d="M'+(x-2.6)+' 9  '+x+' 2l2.6 7Z" fill="#c9a86a"/>' + chunks + '</g>';
+    }
+    if(lv===1) return O + meatSkewer(29,-10,"#e77a7a","#d95f66",true) + meatSkewer(52,10,"#e77a7a","#d95f66",true)
+      + '<path d="M14 70q26 6 52 0" fill="none" stroke="#9fc6d8" stroke-width="3" stroke-linecap="round"/>' + E;
+    if(lv===2) return O + smoke(26,16) + meatSkewer(29,-10,"#b96a3d","#9c5733") + meatSkewer(52,10,"#b96a3d","#9c5733")
+      + flame(24,76) + flame(46,76) + E;
+    if(lv===3) return O + smoke(26,16) + meatSkewer(29,-10,"#a85a32","#8a4a2b") + meatSkewer(52,10,"#a85a32","#8a4a2b")
+      + '<g fill="#5a3a22"><circle cx="26" cy="22" r="1.9"/><circle cx="34" cy="36" r="1.9"/><circle cx="48" cy="28" r="1.9"/><circle cx="55" cy="44" r="1.9"/><circle cx="30" cy="50" r="1.9"/></g>'
+      + '<g fill="#3fae5a"><circle cx="40" cy="20" r="2.2"/><circle cx="58" cy="34" r="2.2"/><circle cx="24" cy="42" r="2.2"/></g>'
+      + flame(24,76) + flame(46,76) + E;
+    if(lv===4){ /* 蜜汁烤翅：鸡翅形状 + 蜂蜜光泽 */
+      function wing(x,rot,y){
+        return '<g transform="rotate('+rot+' '+x+' 42)"><path d="M'+x+' 6v68" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+          + '<path d="M'+(x-12)+' '+y+'q12-13 24 0q-2 16-12 23q-10-7-12-23Z" fill="#d98a3d" stroke="#a85a1e" stroke-width="2.2"/>'
+          + '<path d="M'+(x-7)+' '+(y+2)+'q7-6 14 0" fill="none" stroke="#f7c873" stroke-width="3.4" stroke-linecap="round"/>'
+          + '<path d="M'+(x-9)+' '+(y+26)+'q9-10 18 0q-2 13-9 18q-7-5-9-18Z" fill="#c97e2e" stroke="#a85a1e" stroke-width="2.2"/></g>';
+      }
+      return O + smoke(27,15) + wing(29,-9,16) + wing(52,9,20) + flame(25,76) + flame(46,76) + E;
+    }
+    if(lv===5){ /* 烤羊排：带骨头 */
+      function chopBone(x,rot,y){
+        return '<g transform="rotate('+rot+' '+x+' 42)">'
+          + '<rect x="'+(x-3)+'" y="'+(y+16)+'" width="6" height="24" rx="3" fill="#fff6e3" stroke="#d9c9a8" stroke-width="1.8"/>'
+          + '<circle cx="'+(x-3.4)+'" cy="'+(y+42)+'" r="4" fill="#fff6e3" stroke="#d9c9a8" stroke-width="1.8"/>'
+          + '<circle cx="'+(x+3.4)+'" cy="'+(y+42)+'" r="4" fill="#fff6e3" stroke="#d9c9a8" stroke-width="1.8"/>'
+          + '<ellipse cx="'+x+'" cy="'+y+'" rx="15" ry="17" fill="#a84a3a" stroke="#7a3226" stroke-width="2.4"/>'
+          + '<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="11" fill="#c96a52"/>'
+          + '<path d="M'+(x-8)+' '+(y-8)+'l5 8M'+(x+2)+' '+(y-9)+'l5 8" stroke="#5a2418" stroke-width="2.4" stroke-linecap="round"/></g>';
+      }
+      return O + smoke(27,14) + chopBone(28,-12,26) + chopBone(53,12,30)
+        + '<path d="M16 62q6-4 10 1M54 66q6-4 10 1" fill="none" stroke="#3fae5a" stroke-width="3" stroke-linecap="round"/>'
+        + flame(30,78) + E;
+    }
+    /* 招牌烤全拼：一盘三串，肉串+香肠+玉米 */
+    var sausage='<g transform="rotate(0 40 42)"><path d="M40 6v62" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<rect x="32" y="14" width="16" height="30" rx="8" fill="#c23b2e" stroke="#8f271d" stroke-width="2"/>'
+      + '<path d="M36 20q4 10 0 18" fill="none" stroke="#ff9d8a" stroke-width="3" stroke-linecap="round"/></g>';
+    var corn='<g transform="rotate(19 58 42)"><path d="M58 8v60" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<rect x="50" y="15" width="16" height="34" rx="7" fill="#f7c93c" stroke="#d99a00" stroke-width="2"/>'
+      + '<path d="M54 18v28M58 17v30M62 18v28M51 26h14M51 35h14" stroke="#e0a800" stroke-width="1.8"/></g>';
+    return O + smoke(30,14)
+      + '<ellipse cx="40" cy="68" rx="32" ry="8" fill="#e8dcc4" stroke="#c9b48a" stroke-width="2"/>'
+      + meatSkewer(22,-19,"#b96a3d","#9c5733") + sausage + corn
+      + '<g fill="#3fae5a"><circle cx="30" cy="64" r="2.2"/><circle cx="50" cy="66" r="2.2"/></g>' + E;
+  }
+
+  /* ---------- 饮品：柠檬片 → 一杯杯 ---------- */
+  if(chain==="drink"){
+    function cup(liquid,extra,straw){
+      return O
+        + '<path d="M50 4 41 28" stroke="'+(straw||"#e2483d")+'" stroke-width="5.4" stroke-linecap="round"/>'
+        + '<path d="M22 22h38l-4.2 47a5 5 0 0 1-5 4.6H31.2a5 5 0 0 1-5-4.6Z" fill="rgba(220,240,250,.5)" stroke="#8fb8c9" stroke-width="2.6"/>'
+        + '<path d="M24.6 33h32.8l-3 36a4 4 0 0 1-4 3.6H31.6a4 4 0 0 1-4-3.6Z" fill="'+liquid+'"/>'
+        + extra
+        + '<path d="M28 27l3 40" stroke="rgba(255,255,255,.55)" stroke-width="3.4" stroke-linecap="round"/>' + E;
+    }
+    var ice='<g fill="rgba(255,255,255,.8)" stroke="rgba(160,200,220,.9)" stroke-width="1.4">'
+      + '<rect x="30" y="38" width="9" height="9" rx="2" transform="rotate(-14 34 42)"/>'
+      + '<rect x="43" y="46" width="9" height="9" rx="2" transform="rotate(18 47 50)"/></g>';
+    if(lv===1){ /* 柠檬片：一大片柠檬，没有杯子 */
+      var seg="";
+      for(var i=0;i<6;i++){
+        var a=i*Math.PI/3;
+        seg += '<path d="M36 42L'+(36+19*Math.cos(a)).toFixed(1)+' '+(42+19*Math.sin(a)).toFixed(1)+'" stroke="#fff6d8" stroke-width="3"/>';
+      }
+      return O
+        + '<path d="M52 14q13-8 18 3-9 8-18-3Z" fill="#57c785" stroke="#2e9e4f" stroke-width="2"/>'
+        + '<circle cx="36" cy="42" r="25" fill="#f2b705"/>'
+        + '<circle cx="36" cy="42" r="21" fill="#ffe873"/>' + seg
+        + '<circle cx="36" cy="42" r="3.4" fill="#fff6d8"/>'
+        + '<path d="M52 62a13 13 0 0 1 18-12l-4 13Z" fill="#ffe873" stroke="#f2b705" stroke-width="3"/>' + E;
+    }
+    if(lv===2) return cup("#ffe38a", ice
+      + '<circle cx="59" cy="24" r="9" fill="#ffe873" stroke="#f2b705" stroke-width="3"/><path d="M59 17v14M52 24h14" stroke="#fff6d8" stroke-width="2.4"/>');
+    if(lv===3) return cup("#8e2f45", ice
+      + '<circle cx="35" cy="60" r="6" fill="#5e1f33"/><circle cx="33" cy="58" r="1.8" fill="#c96a8a"/>'
+      + '<circle cx="48" cy="64" r="5.4" fill="#5e1f33"/><circle cx="46" cy="62" r="1.6" fill="#c96a8a"/>', "#1f9d8f");
+    if(lv===4) return cup("#d9a05e",
+      '<g fill="#2e2018"><circle cx="32" cy="66" r="4.2"/><circle cx="41" cy="69" r="4.2"/><circle cx="50" cy="66" r="4.2"/><circle cx="36" cy="60" r="3.8"/><circle cx="46" cy="60" r="3.8"/></g>'
+      + '<path d="M25 40q16 6 32 0" fill="none" stroke="#f0d0a0" stroke-width="4"/>', "#e86a92");
+    if(lv===5) return cup("#ffb52e",
+      '<path d="M24.6 52h32.8l-1.4 17a4 4 0 0 1-4 3.6H31.6a4 4 0 0 1-4-3.6Z" fill="#fff3da"/>'
+      + '<g fill="#ff8a9d"><circle cx="33" cy="44" r="3.4"/><circle cx="46" cy="40" r="3"/><circle cx="51" cy="49" r="2.8"/></g>'
+      + '<g fill="#fff"><circle cx="36" cy="62" r="2"/><circle cx="45" cy="65" r="2"/><circle cx="41" cy="57" r="1.8"/></g>'
+      + '<rect x="30" y="25" width="9" height="9" rx="2.4" fill="#ffcf5c" stroke="#e08a00" stroke-width="1.8" transform="rotate(-12 34 29)"/>'
+      + '<path d="M52 22q10-7 15 1-8 7-15-1Z" fill="#57c785" stroke="#2e9e4f" stroke-width="1.8"/>', "#ffb52e");
+    return O + spark(14,20) + spark(68,30)
+      + '<path d="M58 6 44 30" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/>'
+      + '<path d="M40 8a20 12 0 0 1 36 6l-7-2-4 5-6-4-6 4-5-5-8 1Z" fill="#e86a92" stroke="#c94f78" stroke-width="2"/>'
+      + '<path d="M22 26h38l-4.2 43a5 5 0 0 1-5 4.6H31.2a5 5 0 0 1-5-4.6Z" fill="rgba(220,240,250,.5)" stroke="#8fb8c9" stroke-width="2.6"/>'
+      + '<path d="M24.2 36h33.6l-.9 10H25.1Z" fill="#7a5fd0"/>'
+      + '<path d="M25.1 46h31.8l-.9 11H26Z" fill="#57b8d6"/>'
+      + '<path d="M26 57h30l-1.4 12a4 4 0 0 1-4 3.6H31.6a4 4 0 0 1-4-3.6Z" fill="#ff8a9d"/>'
+      + '<circle cx="27" cy="27" r="5.4" fill="#c23b2e"/><circle cx="25.4" cy="25.2" r="1.7" fill="#ff9d8a"/>' + E;
+  }
+
+  /* ---------- 章鱼小丸子：面糊碗 → 一盒盒丸子 ---------- */
+  if(chain==="takoyaki"){
+    if(lv===1){ /* 丸子面糊：一碗面糊，章鱼脚探出来 */
+      return O
+        + '<path d="M56 34q12-4 13 7 0 9-9 10" fill="none" stroke="#e86a7a" stroke-width="6" stroke-linecap="round"/>'
+        + '<g fill="#ffd9de"><circle cx="64" cy="40" r="1.9"/><circle cx="66" cy="47" r="1.9"/><circle cx="61" cy="52" r="1.9"/></g>'
+        + '<ellipse cx="38" cy="38" rx="27" ry="8.4" fill="#1f9d8f"/>'
+        + '<ellipse cx="38" cy="37" rx="22.5" ry="6.4" fill="#f7e3b0"/>'
+        + '<path d="M26 37q6-3 12 0t12 0" fill="none" stroke="#ecd3a0" stroke-width="2.8" stroke-linecap="round"/>'
+        + '<path d="M11 40h54c-1 16-12 27-27 27S12 56 11 40Z" fill="#2bb3a3"/>'
+        + '<path d="M11 40h54c-.3 4-1.1 7.8-2.7 11.2H13.7C12.1 47.8 11.3 44 11 40Z" fill="rgba(255,255,255,.3)"/>'
+        + '<path d="M52 8 40 30" stroke="#8a5a33" stroke-width="3.6" stroke-linecap="round"/>'
+        + '<circle cx="38" cy="33" r="6" fill="#c9a86a" stroke="#8a5a33" stroke-width="2"/>'
+        + '<path d="M38 39q1 5-1 8" fill="none" stroke="#f7e3b0" stroke-width="3" stroke-linecap="round"/>' + E;
+    }
+    function boat(balls,extra,wide){
+      var tray = wide
+        ? '<path d="M6 50h68l-7 20H13Z" fill="#d9a05e" stroke="#a8732f" stroke-width="2.4"/><rect x="4" y="45" width="72" height="8" rx="3.4" fill="#e8b878" stroke="#a8732f" stroke-width="2.2"/>'
+        : '<path d="M12 50h56l-6 19H18Z" fill="#d9a05e" stroke="#a8732f" stroke-width="2.4"/><rect x="10" y="45" width="60" height="8" rx="3.4" fill="#e8b878" stroke="#a8732f" stroke-width="2.2"/>';
+      return O + balls + extra + tray + E;
+    }
+    function ball(x,y,r,top){
+      return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#e0a356" stroke="#b97a2e" stroke-width="2"/>'
+        + '<path d="M'+(x-r+3)+' '+(y-3)+'q'+(r-3)+' -6 '+(2*r-6)+' 0" fill="none" stroke="'+top+'" stroke-width="3.6" stroke-linecap="round"/>';
+    }
+    if(lv===2) return boat(ball(25,42,11.5,"#8a4a2b")+ball(41,38,12,"#8a4a2b")+ball(56,42,11.5,"#8a4a2b"),
+      '<path d="M17 36q8 6 16 0t16 0 14 0" fill="none" stroke="#fff6e3" stroke-width="2.8" stroke-linecap="round"/>');
+    if(lv===3) return boat(ball(22,43,11,"#8a4a2b")+ball(38,37,11.5,"#8a4a2b")+ball(54,43,11,"#8a4a2b")+ball(38,50,10,"#8a4a2b"),
+      '<g fill="#2e7a3e"><rect x="26" y="30" width="6" height="3" rx="1.4" transform="rotate(-18 29 31)"/><rect x="44" y="28" width="6" height="3" rx="1.4" transform="rotate(14 47 29)"/><rect x="34" y="42" width="6" height="3" rx="1.4" transform="rotate(-8 37 43)"/></g>'
+      + '<g fill="#e8c9a0"><ellipse cx="32" cy="34" rx="4.6" ry="2" transform="rotate(-24 32 34)"/><ellipse cx="50" cy="36" rx="4.6" ry="2" transform="rotate(20 50 36)"/></g>');
+    if(lv===4) return boat(ball(24,44,11.5,"#c97e3d")+ball(41,39,12,"#c97e3d")+ball(57,44,11.5,"#c97e3d"),
+      '<path d="M14 40q6-12 16-9 4-7 12-6 9-1 13 6 10-2 13 9-6 3-10-1-2 7-7 6-4 5-9 1-5 4-9-1-5 1-7-6-6 4-12 1Z" fill="#f7c93c" stroke="#d99a00" stroke-width="2"/>'
+      + '<path d="M30 46v7M52 45v8" stroke="#f7c93c" stroke-width="4" stroke-linecap="round"/>');
+    if(lv===5) return boat(ball(24,44,11.5,"#e86a7a")+ball(41,39,12,"#e86a7a")+ball(57,44,11.5,"#e86a7a"),
+      '<g fill="#ff9db0"><ellipse cx="24" cy="36" rx="7" ry="4.4"/><ellipse cx="41" cy="31" rx="7.4" ry="4.6"/><ellipse cx="57" cy="36" rx="7" ry="4.4"/></g>'
+      + '<g fill="#d94f68"><circle cx="21" cy="35" r="1.6"/><circle cx="27" cy="37" r="1.6"/><circle cx="38" cy="30" r="1.6"/><circle cx="45" cy="32" r="1.6"/><circle cx="54" cy="35" r="1.6"/><circle cx="60" cy="37" r="1.6"/></g>');
+    return boat(
+      ball(17,44,10.5,"#8a4a2b")+ball(33,39,11,"#f7c93c")+ball(49,39,11,"#e86a7a")+ball(64,44,10.5,"#8a4a2b")
+      + ball(25,52,10,"#e86a7a")+ball(42,52,10.5,"#8a4a2b")+ball(58,52,10,"#f7c93c"),
+      '<path d="M62 6 50 24M71 10 57 26" stroke="#8a5a33" stroke-width="3.4" stroke-linecap="round"/>'
+      + ball(48,28,9,"#8a4a2b"), true);
+  }
+
+  /* ---------- 炸串：面筋螺旋串 → 炸物拼盘 ---------- */
+  function spiralSkewer(x,rot,fill,edge,sauce){
+    var seg="";
+    [19,31,43,55].forEach(function(y,i){
+      seg += '<ellipse cx="'+(x+(i%2?2.4:-2.4))+'" cy="'+y+'" rx="10.5" ry="7.6" fill="'+fill+'" stroke="'+edge+'" stroke-width="2"/>'
+        + '<path d="M'+(x-6)+' '+(y-2)+'q6 4 12 0" fill="none" stroke="'+edge+'" stroke-width="2" stroke-linecap="round"/>';
+    });
+    return '<g transform="rotate('+rot+' '+x+' 42)"><path d="M'+x+' 5v70" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+      + seg
+      + (sauce ? '<path d="M'+(x-8)+' 16q8 7 16 2M'+(x-8)+' 40q8 7 16 2" fill="none" stroke="#b94a2e" stroke-width="3" stroke-linecap="round"/>' : "")
+      + '</g>';
+  }
+  if(lv===1) return O + spiralSkewer(30,-9,"#f3e2bb","#d9b978") + spiralSkewer(52,9,"#f3e2bb","#d9b978") + E;
+  if(lv===2) return O + spiralSkewer(30,-9,"#e0a03a","#b97a1e",true) + spiralSkewer(52,9,"#e0a03a","#b97a1e",true)
+    + '<g fill="#fff3da"><circle cx="24" cy="24" r="2"/><circle cx="56" cy="38" r="2"/><circle cx="40" cy="52" r="2"/></g>' + E;
+  if(lv===3){ /* 炸年糕：白胖年糕块 */
+    function cakeSkewer(x,rot){
+      var cakes="";
+      [15,32,49].forEach(function(y){
+        cakes += '<rect x="'+(x-11)+'" y="'+y+'" width="22" height="14.5" rx="6.5" fill="#fff3da" stroke="#e0a83c" stroke-width="2.4"/>'
+          + '<ellipse cx="'+x+'" cy="'+(y+7)+'" rx="6" ry="3.4" fill="#f7d98a"/>';
+      });
+      return '<g transform="rotate('+rot+' '+x+' 42)"><path d="M'+x+' 5v70" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+        + cakes
+        + '<path d="M'+(x-9)+' 18q9 6 18 0M'+(x-9)+' 52q9 6 18 0" fill="none" stroke="#d94f3d" stroke-width="3" stroke-linecap="round"/></g>';
+    }
+    return O + cakeSkewer(30,-9) + cakeSkewer(52,9)
+      + '<g fill="#8a5a33"><circle cx="36" cy="28" r="1.6"/><circle cx="48" cy="44" r="1.6"/><circle cx="28" cy="56" r="1.6"/></g>' + E;
+  }
+  if(lv===4){ /* 炸鸡柳：纸筒里一束金黄鸡柳 */
+    var strips="";
+    [[26,-16],[36,-6],[46,5],[55,15]].forEach(function(p){
+      strips += '<g transform="rotate('+p[1]+' '+p[0]+' 44)"><rect x="'+(p[0]-5.5)+'" y="10" width="11" height="36" rx="5.5" fill="#e8a83c" stroke="#b97a1e" stroke-width="2.2"/>'
+        + '<g fill="#fff3da"><circle cx="'+p[0]+'" cy="20" r="1.8"/><circle cx="'+(p[0]-2)+'" cy="30" r="1.6"/><circle cx="'+(p[0]+2)+'" cy="38" r="1.6"/></g></g>';
+    });
+    return O + strips
+      + '<path d="M22 42h38l-5 30a5 5 0 0 1-5 4.4H32a5 5 0 0 1-5-4.4Z" fill="#e2483d" stroke="#b92f28" stroke-width="2.4"/>'
+      + '<path d="M22 42h38l-1.6 10H23.6Z" fill="#fff3da"/>'
+      + '<circle cx="41" cy="63" r="5" fill="#ffe9a8"/>' + E;
+  }
+  if(lv===5){ /* 炸串拼盘：一盘三样 */
+    return O
+      + '<ellipse cx="40" cy="68" rx="32" ry="8" fill="#e8dcc4" stroke="#c9b48a" stroke-width="2"/>'
+      + spiralSkewer(22,-17,"#e0a03a","#b97a1e",true)
+      + '<g><path d="M41 6v62" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<rect x="30" y="14" width="22" height="14.5" rx="6.5" fill="#fff3da" stroke="#e0a83c" stroke-width="2.4"/>'
+      + '<rect x="30" y="32" width="22" height="14.5" rx="6.5" fill="#fff3da" stroke="#e0a83c" stroke-width="2.4"/>'
+      + '<path d="M32 18q9 6 18 0M32 36q9 6 18 0" fill="none" stroke="#d94f3d" stroke-width="3" stroke-linecap="round"/></g>'
+      + '<g transform="rotate(17 59 42)"><path d="M59 8v60" stroke="#c9a86a" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<rect x="51" y="15" width="16" height="32" rx="8" fill="#c23b2e" stroke="#8f271d" stroke-width="2"/>'
+      + '<path d="M55 21q4 10 0 18" fill="none" stroke="#ff9d8a" stroke-width="3" stroke-linecap="round"/></g>' + E;
+  }
+  /* 黄金炸串塔：堆成小山，插面小旗 */
+  return O + spark(13,24) + spark(68,20)
+    + '<ellipse cx="40" cy="70" rx="31" ry="7.6" fill="#e8dcc4" stroke="#c9b48a" stroke-width="2"/>'
+    + '<path d="M40 8v14" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M40 8l14 4.4L40 17Z" fill="#e2483d"/>'
+    + '<g fill="#e8a83c" stroke="#b97a1e" stroke-width="2.2">'
+    + '<rect x="31" y="20" width="18" height="13" rx="6"/>'
+    + '<rect x="20" y="34" width="18" height="13" rx="6"/><rect x="42" y="34" width="18" height="13" rx="6"/>'
+    + '<rect x="11" y="48" width="18" height="13" rx="6"/><rect x="31" y="48" width="18" height="13" rx="6"/><rect x="51" y="48" width="18" height="13" rx="6"/></g>'
+    + '<g fill="#fff3da"><circle cx="36" cy="26" r="1.9"/><circle cx="27" cy="40" r="1.9"/><circle cx="50" cy="40" r="1.9"/><circle cx="20" cy="54" r="1.9"/><circle cx="40" cy="54" r="1.9"/><circle cx="60" cy="54" r="1.9"/></g>'
+    + '<path d="M16 52q24 8 48 0" fill="none" stroke="#b94a2e" stroke-width="3" stroke-linecap="round"/>' + E;
+}
+
+function avatarSVG(t, mood){
+  var hair = "";
+  if(t.style==="bun") hair = '<circle cx="40" cy="13" r="8" fill="'+t.hair+'"/><path d="M20 36a20 20 0 0 1 40 0l-2-12a20 15 0 0 0-36 0Z" fill="'+t.hair+'"/>';
+  else if(t.style==="spiky") hair = '<path d="M20 34l3-14 7 7 4-12 7 10 6-9 4 11 8-6-1 13a20 16 0 0 0-38 0Z" fill="'+t.hair+'"/>';
+  else if(t.style==="bald") hair = '<path d="M21 34a19 17 0 0 1 6-12M59 34a19 17 0 0 0-6-12" fill="none" stroke="'+t.hair+'" stroke-width="4" stroke-linecap="round"/>';
+  else if(t.style==="cap") hair = '<path d="M19 32a21 15 0 0 1 42 0Z" fill="#e2483d"/><rect x="14" y="30" width="52" height="6" rx="3" fill="#b92f28"/>';
+  else if(t.style==="long") hair = '<path d="M17 78V38a23 21 0 0 1 46 0v40h-11V40a12 11 0 0 0-24 0v38Z" fill="'+t.hair+'"/>';
+  else if(t.style==="twin") hair = '<circle cx="15" cy="34" r="9" fill="'+t.hair+'"/><circle cx="65" cy="34" r="9" fill="'+t.hair+'"/><path d="M20 36a20 20 0 0 1 40 0l-2-12a20 15 0 0 0-36 0Z" fill="'+t.hair+'"/><circle cx="17" cy="25" r="3.4" fill="#e2483d"/><circle cx="63" cy="25" r="3.4" fill="#e2483d"/>';
+  else hair = '<path d="M20 33a20 18 0 0 1 40 0l-1-8a20 14 0 0 0-38 0Z" fill="'+t.hair+'"/>';
+  var eyes = mood==="happy"
+    ? '<path d="M27 42q4-4 8 0M45 42q4-4 8 0" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/>'
+    : '<circle cx="31" cy="42" r="2.7" fill="#3a2a1c"/><circle cx="49" cy="42" r="2.7" fill="#3a2a1c"/>';
+  var mouth = mood==="happy" ? '<path d="M33 51q7 6 14 0" fill="none" stroke="#b9552e" stroke-width="2.8" stroke-linecap="round"/>'
+    : mood==="angry" ? '<path d="M34 54q6-4 12 0" fill="none" stroke="#b9552e" stroke-width="2.8" stroke-linecap="round"/><path d="M26 35l9 3M54 35l-9 3" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/>'
+    : '<path d="M35 52q5 3 10 0" fill="none" stroke="#b9552e" stroke-width="2.6" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 80 80" aria-hidden="true">'
+    + '<path d="M14 80c2-14 12-20 26-20s24 6 26 20Z" fill="'+t.cloth+'"/>'
+    + '<circle cx="40" cy="40" r="21" fill="'+t.skin+'"/>'
+    + hair + eyes + mouth
+    + '<circle cx="25" cy="49" r="3.6" fill="rgba(255,130,110,.55)"/><circle cx="55" cy="49" r="3.6" fill="rgba(255,130,110,.55)"/></svg>';
+}
+
+/* ================= 关卡参数 ================= */
+/* 难度曲线：教学只有第 1 关，第 2 关起全面爬坡——
+   食客变多、耐心变短、订单等级变高、双份单/急单/杂物/高峰期依次登场 */
+function levelParams(level, endless){
+  if(endless) return {goal:Infinity, patience:30, orderMin:3, orderMax:7, obstacles:3, spawn2:.24,
+    queue:5, chains:CHAIN_KEYS.slice(), doubleChance:.35, vipChance:.18, spawnCd:.65, rush:true, label:"无尽模式"};
+  var chains = CHAIN_KEYS.filter(function(k){ return CHAINS[k].unlock <= level; });
+  var goal = level===1 ? 5 : clamp(7 + Math.floor(level/2), 8, 16);
+  var patience = level===1 ? 75 : Math.max(28, 52 - (level-2)*2);
+  var orderMax = level<=1?3 : level<=3?4 : level<=6?5 : level<=12?6 : level<=20?7 : 8;
+  var orderMin = level<=2?2 : level<=6?3 : 4;
+  var obstacles = level>=32?5 : level>=22?4 : level>=15?3 : level>=10?2 : level>=6?1 : 0;
+  var spawn2 = level===1 ? .06 : Math.min(.24, .10 + level*.012);
+  return {goal:goal, patience:patience, orderMin:orderMin, orderMax:orderMax, obstacles:obstacles,
+    spawn2:spawn2, queue: level===1?3 : level>=8?5 : 4, chains:chains,
+    doubleChance: level>=12?.35 : level>=8?.25 : level>=5?.15 : 0,
+    vipChance: level>=10?.18 : level>=4?.12 : 0,
+    spawnCd: level===1?.5:.7, rush: level>=3,
+    label:"第 "+level+" 关"};
+}
+
+/* ================= 状态 ================= */
+var S = null, uid = 1, undoStack = [], soundOn = true, audioCtx = null;
+var selected = null, lastActionAt = Date.now(), lowFps = false;
+
+/* 无放回抽食客：把不在队里的食客洗牌后取第一个，队列里永不重名 */
+function drawCustomerType(){
+  var taken = (S && S.customers ? S.customers : []).map(function(c){ return c.type.name; });
+  var pool = CUSTOMER_TYPES.filter(function(t){ return taken.indexOf(t.name) < 0; });
+  for(var i=pool.length-1; i>0; i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  return pool[0] || pick(CUSTOMER_TYPES);
+}
+function makeOrder(params){
+  var chain;
+  var onBoard = [];
+  S.board.forEach(function(c){ if(c && !c.obstacle && c.lv>=2 && params.chains.indexOf(c.chain)>=0) onBoard.push(c); });
+  if(onBoard.length && Math.random()<0.3){
+    var it = pick(onBoard);
+    return {chain:it.chain, lv:it.lv, done:false};
+  }
+  chain = pick(params.chains);
+  var lv = clamp(rand(params.orderMin, params.orderMax), 2, chainMax(chain));
+  return {chain:chain, lv:lv, done:false};
+}
+function newCustomer(params, fixedOrders){
+  var orders, vip = false;
+  if(fixedOrders){
+    orders = fixedOrders.map(function(o){ return {chain:o.chain, lv:o.lv, done:false}; });
+  }else{
+    orders = [makeOrder(params)];
+    if(Math.random() < params.doubleChance){
+      var second = makeOrder(params);
+      second.lv = clamp(second.lv-1, 2, chainMax(second.chain));
+      orders.push(second);
+    }
+    vip = Math.random() < params.vipChance;
+  }
+  var maxLv = Math.max.apply(null, orders.map(function(o){ return o.lv; }));
+  var patience = params.patience * (0.72 + maxLv*0.11) * (orders.length>1 ? 1.4 : 1)
+    * (vip ? 0.55 : 1) * (0.92 + Math.random()*0.16);
+  patience = Math.round(patience);
+  return {id:uid++, type:drawCustomerType(), orders:orders, vip:vip,
+          patience:patience, maxPatience:patience, mood:"normal"};
+}
+/* 取材预告：偏向食客正在等的链、以及能凑成一对的链，避免纯随机死局 */
+function rollSpawn(){
+  var params = S.params;
+  var lv = Math.random() < params.spawn2 ? 2 : 1;
+  var weights = params.chains.map(function(chain){
+    var w = 1;
+    S.customers.forEach(function(c){
+      c.orders.forEach(function(o){ if(!o.done && o.chain===chain) w += 1.4; });
+    });
+    var same = 0;
+    S.board.forEach(function(c){ if(c && !c.obstacle && c.chain===chain && c.lv===lv) same++; });
+    if(same % 2 === 1) w += 2;
+    return w;
+  });
+  var total = weights.reduce(function(a,b){ return a+b; },0), r = Math.random()*total, chain = params.chains[0];
+  for(var i=0;i<params.chains.length;i++){ r -= weights[i]; if(r<=0){ chain = params.chains[i]; break; } }
+  return {chain:chain, lv:lv};
+}
+function startLevel(level, endless, keepCoins){
+  var params = levelParams(level, endless);
+  var prevCoins = keepCoins && S ? S.coins : 0;
+  var prevScore = keepCoins && S ? S.score : 0;
+  var prevDiscovered = keepCoins && S ? S.discovered : null;
+  S = {
+    level:level, endless:!!endless, params:params,
+    board:new Array(CELLS).fill(null), customers:[],
+    coins:prevCoins, score:prevScore,
+    served:0, hearts:3, combo:0, comboUntil:0, merges:0, spawns:0,
+    discovered: prevDiscovered || {noodle:{1:true,2:true}},
+    undoCharges: level===1 ? 5 : 3, freeHints:2,
+    elapsed:0, spawnReadyAt:0, nextSpawn:null,
+    rushUntil:0, nextRushAt: params.rush ? 42 : Infinity, rushActive:false,
+    paused:false, over:false, won:false,
+    tutorial: (level===1 && !endless) ? 1 : 0,
+    startedAt:Date.now()
+  };
+  undoStack = []; selected = null;
+  /* 初始摆盘：每条已解锁的链都给一点底子，第一步就能合成、第一单就能上 */
+  var seed = [[6,"noodle",1],[7,"noodle",1],[11,"noodle",2]];
+  if(level>=2 || endless) seed.push([8,"bbq",1],[9,"bbq",1],[13,"bbq",2]);
+  if(level>=3 || endless) seed.push([15,"drink",1],[16,"drink",2]);
+  if(level>=4 || endless) seed.push([17,"takoyaki",1],[18,"takoyaki",1]);
+  if(level>=5 || endless) seed.push([10,"fried",1],[14,"fried",2]);
+  if(level>=6) seed.push([2,"noodle",3]);
+  seed.forEach(function(s){
+    S.board[s[0]] = {id:uid++, chain:s[1], lv:s[2]};
+    if(!S.discovered[s[1]]) S.discovered[s[1]] = {};
+    S.discovered[s[1]][s[2]] = true;
+  });
+  for(var i=0;i<params.obstacles;i++){
+    var empties = emptyCells();
+    if(empties.length) S.board[pick(empties)] = {id:uid++, obstacle:true};
+  }
+  /* 逐个入队，后抽的自动避开已在队的人，永不重名 */
+  S.customers = [];
+  var fixed = level===1
+    ? [[{chain:"noodle",lv:2}],[{chain:"noodle",lv:3}],[{chain:"noodle",lv:2}]]
+    : [[{chain:"noodle",lv:2}],[{chain:"bbq",lv:2}]];
+  for(var q=0;q<params.queue;q++){
+    S.customers.push(newCustomer(params, fixed[q] || null));
+  }
+  S.nextSpawn = rollSpawn();
+  lastActionAt = Date.now();
+  renderAll();
+  var newChain = CHAIN_KEYS.filter(function(k){ return CHAINS[k].unlock===level; })[0];
+  toast(endless ? "无尽模式开张！五条链全开，能招待多少算多少"
+    : level===1 ? "第 1 关教学开张！招待 "+params.goal+" 位食客"
+    : "第 "+level+" 关开张！"+params.queue+" 位食客同时排队，招待 "+params.goal+" 位过关"
+      + (newChain ? " · 新解锁「"+CHAINS[newChain].label+"」链！" : ""));
+}
+function emptyCells(){
+  var out=[]; for(var i=0;i<CELLS;i++) if(!S.board[i]) out.push(i); return out;
+}
+function snapshot(){
+  undoStack.push(JSON.stringify({
+    board:S.board, customers:S.customers, coins:S.coins, score:S.score,
+    served:S.served, hearts:S.hearts, combo:S.combo, comboUntil:S.comboUntil,
+    merges:S.merges, discovered:S.discovered, tutorial:S.tutorial,
+    nextSpawn:S.nextSpawn
+  }));
+  if(undoStack.length>30) undoStack.shift();
+}
+function undo(){
+  if(S.over){ return; }
+  if(S.undoCharges<=0){ toast("本关撤销次数用完了，落子无悔！"); sfx("error"); return; }
+  if(!undoStack.length){ toast("没有可撤销的一步啦"); return; }
+  var chargesLeft = S.undoCharges - 1;
+  var s = JSON.parse(undoStack.pop());
+  S.board=s.board; S.customers=s.customers; S.coins=s.coins; S.score=s.score;
+  S.served=s.served; S.hearts=s.hearts; S.combo=s.combo; S.comboUntil=s.comboUntil||0;
+  S.merges=s.merges; S.discovered=s.discovered; S.tutorial=s.tutorial;
+  S.nextSpawn=s.nextSpawn || rollSpawn();
+  S.undoCharges = chargesLeft;
+  selected=null; renderAll(); playTone(320,.09,"sine",.12);
+  toast("已撤销上一步（本关还剩 "+chargesLeft+" 次）");
+}
+
+/* ================= 音效（程序化合成） ================= */
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx=null; }
+  }
+  if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
+}
+function playTone(freq,dur,type,vol,delay){
+  if(!soundOn || !audioCtx) return;
+  var t = audioCtx.currentTime + (delay||0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(vol||.15,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t+dur+.02);
+}
+function sfx(kind, lv){
+  ensureAudio(); if(!soundOn) return;
+  if(kind==="spawn") playTone(520,.1,"triangle",.14);
+  else if(kind==="merge"){ var base=440+lv*60; playTone(base,.12,"triangle",.16); playTone(base*1.335,.14,"triangle",.16,.07); playTone(base*1.5,.2,"sine",.15,.14); }
+  else if(kind==="serve"){ [659,784,988,1319].forEach(function(f,i){ playTone(f,.16,"sine",.14,i*.07); }); }
+  else if(kind==="coin"){ playTone(1319,.09,"square",.05); playTone(1760,.14,"square",.05,.06); }
+  else if(kind==="error") playTone(180,.16,"sawtooth",.07);
+  else if(kind==="win"){ [523,659,784,1047,1319].forEach(function(f,i){ playTone(f,.26,"triangle",.16,i*.11); }); }
+  else if(kind==="lose"){ [392,330,262].forEach(function(f,i){ playTone(f,.3,"sine",.14,i*.16); }); }
+}
+
+/* ================= 渲染 ================= */
+function renderAll(){ renderHUD(); renderQueue(); renderBoard(); renderTutorial(); }
+function fmtTime(sec){
+  var m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return m+":"+(s<10?"0":"")+s;
+}
+function renderHUD(){
+  $("pill-level").textContent = S.params.label
+    + (S.params.obstacles ? " · 杂物×"+S.params.obstacles : "")
+    + " · "+S.params.chains.length+"条链";
+  $("coins").textContent = S.coins;
+  $("score").textContent = S.score;
+  var h=""; for(var i=0;i<3;i++) h += '<span class="'+(i<S.hearts?"":"off")+'">♥</span>';
+  $("hearts").innerHTML = h;
+  $("btn-undo").innerHTML = ICONS.undo + " ×"+S.undoCharges;
+  $("btn-undo").disabled = !undoStack.length || S.undoCharges<=0;
+  $("queue-title").textContent = "排队食客（"+S.customers.length+" 人）";
+  var comboTxt = S.combo>=2 ? " · 连击 x"+S.combo : "";
+  if(S.endless){
+    $("goal-txt").textContent = "已招待 "+S.served+" 位 · 用时 "+fmtTime(S.elapsed)+comboTxt;
+    $("goal-bar").style.width = ((S.served%10)/10*100)+"%";
+  }else{
+    $("goal-txt").textContent = "目标：招待 "+S.served+" / "+S.params.goal+" 位 · 用时 "+fmtTime(S.elapsed)+comboTxt;
+    $("goal-bar").style.width = clamp(S.served/S.params.goal*100,0,100)+"%";
+  }
+  $("rush-banner").hidden = !S.rushActive;
+  /* 取材按钮：预告下一份 + 冷却 */
+  var btn = $("btn-spawn"), ns = S.nextSpawn;
+  if(ns){
+    var cooling = S.elapsed < S.spawnReadyAt;
+    btn.disabled = cooling || S.paused || S.over;
+    btn.innerHTML = "取 材<small><span class=\"next-ic\">"+foodSVG(ns.chain,ns.lv)+"</span>下一份："
+      + CHAINS[ns.chain].label+" · "+foodName(ns.chain,ns.lv)
+      + (cooling ? "（备料中…）" : "（空格）")+"</small>";
+  }
+  $("chain-mini").innerHTML = "<b>已解锁合成链</b><br>" + S.params.chains.map(function(k){
+    var c = CHAINS[k];
+    return '<span class="chain-tag" style="background:'+c.color+'">'+c.tag+'</span> '
+      + c.items.slice(1).map(function(f){ return f.name; }).join("→");
+  }).join("<br>");
+}
+function renderQueue(){
+  var q = $("queue"); q.innerHTML = "";
+  S.customers.forEach(function(c){
+    var canServe = c.orders.some(function(o){
+      return !o.done && S.board.some(function(x){ return x && x.chain===o.chain && x.lv===o.lv; });
+    });
+    var ratio = clamp(c.patience/c.maxPatience,0,1);
+    var mood = c.mood==="happy" ? "happy" : ratio<.3 ? "angry" : "normal";
+    var wantTxt = c.orders.map(function(o){
+      return (o.done ? "✓" : "") + foodName(o.chain,o.lv);
+    }).join(" + ");
+    var el = document.createElement("div");
+    el.className = "customer" + (canServe ? " match" : "") + (c.vip ? " vip" : "");
+    el.dataset.customer = c.id;
+    el.setAttribute("role","button");
+    el.setAttribute("aria-label", c.type.name+"想吃"+wantTxt);
+    el.innerHTML =
+      (c.vip ? '<span class="vip-badge">急单 · 小费×3</span>' : "")
+      + '<div class="avatar">'+avatarSVG(c.type,mood)+'</div>'
+      + '<div class="who"><div class="name">'+esc(c.type.name)
+      + ' <span class="patience-num">'+Math.ceil(c.patience)+'s</span></div>'
+      + '<div class="want">'+c.orders.map(function(o){
+          return '<span class="chain-tag" style="background:'+CHAINS[o.chain].color+'">'+CHAINS[o.chain].tag+'</span> '
+            + (o.done?"✓":"") + foodName(o.chain,o.lv);
+        }).join("<br>")+'</div><div class="pad"></div></div>'
+      + '<div class="order-icons">' + c.orders.map(function(o){
+          return '<div class="order-ic'+(o.done?" done":"")+'" style="background:'+CHAINS[o.chain].tint+';border-color:'+CHAINS[o.chain].color+'">'+foodSVG(o.chain,o.lv)+'</div>';
+        }).join("") + '</div>'
+      + '<div class="patience'+(ratio<.3?" low":"")+'"><i style="width:'+(ratio*100)+'%"></i></div>';
+    el.addEventListener("click", function(){ onCustomerTap(c.id); });
+    q.appendChild(el);
+  });
+}
+function renderBoard(anim){
+  var b = $("board"); b.innerHTML = "";
+  for(var i=0;i<CELLS;i++){
+    (function(idx){
+      var cell = document.createElement("div");
+      cell.className = "cell"; cell.dataset.cell = idx;
+      cell.setAttribute("role","gridcell");
+      var it = S.board[idx];
+      if(it){
+        var el = document.createElement("div");
+        if(it.obstacle){
+          el.className = "item obstacle";
+          el.innerHTML = '<svg viewBox="0 0 80 80"><rect x="14" y="24" width="52" height="42" rx="4" fill="#b08954"/><path d="M14 38h52M40 24v42" stroke="#7c5a30" stroke-width="4"/><path d="M22 24l18-11 18 11" fill="none" stroke="#7c5a30" stroke-width="4"/></svg>';
+          el.title = "杂物占格，绕开它摆盘";
+        }else{
+          el.className = "item chain-"+it.chain + (selected===idx ? " selected" : "")
+            + (anim && anim.idx===idx ? " "+anim.cls : "");
+          el.style.borderColor = CHAINS[it.chain].color;
+          el.dataset.idx = idx;
+          el.innerHTML = foodSVG(it.chain,it.lv);
+          el.setAttribute("aria-label", CHAINS[it.chain].label+it.lv+"级"+foodName(it.chain,it.lv)+"，拖拽合成或上菜");
+          attachDrag(el, idx);
+        }
+        el.addEventListener("click", function(e){ e.stopPropagation(); });
+        cell.appendChild(el);
+      }
+      cell.addEventListener("click", function(){ onCellTap(idx); });
+      b.appendChild(cell);
+    })(i);
+  }
+}
+function renderTutorial(){
+  var t = $("tutorial");
+  if(!S.tutorial){ t.hidden = true; return; }
+  t.hidden = false;
+  var texts = {
+    1:"把两个相同的「面团」拖到一起，合成「手擀面」",
+    2:"点「取材」拿新食材（按钮会预告下一份），继续两两合成升级",
+    3:"把做好的菜拖给订单相同的食客收款。第 2 关起食客变多、耐心变短，还会点烧烤哦"
+  };
+  $("tut-step").textContent = "教学 "+S.tutorial+" / 3（仅本关）";
+  $("tut-text").textContent = texts[S.tutorial];
+}
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+}
+function burst(cellIdx, colors){
+  if(lowFps) colors = colors.slice(0,3);
+  var cell = document.querySelector('[data-cell="'+cellIdx+'"]');
+  if(!cell) return;
+  var wrap = $("board-wrap"), wr = wrap.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+  var cx = cr.left-wr.left+cr.width/2, cy = cr.top-wr.top+cr.height/2;
+  var n = lowFps ? 8 : 16;
+  for(var i=0;i<n;i++){
+    var p = document.createElement("span"); p.className="particle";
+    var ang = Math.random()*Math.PI*2, dist = 34+Math.random()*52;
+    p.style.cssText = "left:"+cx+"px;top:"+cy+"px;width:"+(5+Math.random()*6)+"px;height:"+(5+Math.random()*6)
+      +"px;background:"+pick(colors)+";--dx:"+(Math.cos(ang)*dist)+"px;--dy:"+(Math.sin(ang)*dist-18)+"px";
+    wrap.appendChild(p);
+    (function(node){ setTimeout(function(){ node.remove(); }, 760); })(p);
+  }
+}
+function floatText(cellIdx, text, color){
+  var cell = document.querySelector('[data-cell="'+cellIdx+'"]');
+  if(!cell) return;
+  var wrap = $("board-wrap"), wr = wrap.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+  var el = document.createElement("span"); el.className="float-txt"; el.textContent=text;
+  if(color) el.style.color = color;
+  el.style.left = (cr.left-wr.left+cr.width/2-24)+"px";
+  el.style.top = (cr.top-wr.top-4)+"px";
+  wrap.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 1100);
+}
+
+/* ================= 核心玩法 ================= */
+function touch(){ lastActionAt = Date.now(); }
+function spawn(){
+  if(S.paused || S.over) return;
+  ensureAudio(); touch();
+  if(S.elapsed < S.spawnReadyAt) return;
+  var empties = emptyCells();
+  if(!empties.length){
+    sfx("error"); toast("操作台满啦！先合成、给食客上菜，或拖去回收箱腾格子");
+    $("board-wrap").animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:260});
+    return;
+  }
+  snapshot();
+  var ns = S.nextSpawn || rollSpawn();
+  var idx = pick(empties);
+  S.board[idx] = {id:uid++, chain:ns.chain, lv:ns.lv};
+  S.spawns++;
+  if(!S.discovered[ns.chain]) S.discovered[ns.chain] = {};
+  S.discovered[ns.chain][ns.lv] = true;
+  S.spawnReadyAt = S.elapsed + S.params.spawnCd;
+  S.nextSpawn = rollSpawn();
+  if(S.tutorial===2) S.tutorial = 3;
+  selected = null;
+  renderAll(); renderBoard({idx:idx, cls:"pop"});
+  sfx("spawn");
+}
+function tryMergeOrMove(from, to){
+  if(from===to) return false;
+  var a = S.board[from], b = S.board[to];
+  if(!a || a.obstacle) return false;
+  if(b && b.obstacle){ toast("杂物箱占着这个格子"); sfx("error"); return false; }
+  if(b && a.chain===b.chain && a.lv===b.lv && a.lv>=chainMax(a.chain)){
+    toast("「"+foodName(a.chain,a.lv)+"」已是"+CHAINS[a.chain].label+"链最高级，拖给食客或回收吧");
+    sfx("error"); return false;
+  }
+  snapshot(); touch();
+  if(!b){
+    S.board[to]=a; S.board[from]=null; selected=null;
+    renderAll(); return true;
+  }
+  if(a.chain===b.chain && a.lv===b.lv){
+    var nl = a.lv+1;
+    S.board[to] = {id:uid++, chain:a.chain, lv:nl}; S.board[from]=null;
+    S.merges++;
+    S.combo = (S.elapsed <= S.comboUntil) ? S.combo+1 : 1;
+    S.comboUntil = S.elapsed + 6;
+    var gain = nl*nl*5 + (S.combo-1)*6;
+    S.score += gain;
+    if(!S.discovered[a.chain]) S.discovered[a.chain] = {};
+    S.discovered[a.chain][nl] = true;
+    if(S.tutorial===1) S.tutorial = 2;
+    selected=null;
+    renderAll(); renderBoard({idx:to, cls:"merged"});
+    burst(to, ["#ffb52e","#ff8a5c","#ffe9a8","#57c785"]);
+    floatText(to, foodName(a.chain,nl)+" +"+gain+(S.combo>=2?" 连击x"+S.combo:""));
+    sfx("merge", nl);
+    if(nl===chainMax(a.chain)) toast(CHAINS[a.chain].label+"链顶级「"+foodName(a.chain,nl)+"」诞生！");
+    return true;
+  }
+  /* 不同种类/等级：交换位置 */
+  S.board[to]=a; S.board[from]=b; selected=null;
+  renderAll(); return true;
+}
+function serve(fromIdx, customerId){
+  var it = S.board[fromIdx];
+  var ci = S.customers.findIndex(function(c){ return c.id===customerId; });
+  if(!it || ci<0) return false;
+  var c = S.customers[ci];
+  var oi = c.orders.findIndex(function(o){ return !o.done && o.chain===it.chain && o.lv===it.lv; });
+  if(oi<0){
+    var want = c.orders.filter(function(o){ return !o.done; })
+      .map(function(o){ return foodName(o.chain,o.lv); }).join(" + ");
+    toast(c.type.name+"想吃的是「"+want+"」，这份是「"+foodName(it.chain,it.lv)+"」");
+    sfx("error");
+    var el = document.querySelector('[data-customer="'+customerId+'"]');
+    if(el){ el.classList.add("angry"); setTimeout(function(){ el.classList.remove("angry"); },450); }
+    return false;
+  }
+  snapshot(); touch();
+  S.board[fromIdx]=null; selected=null;
+  c.orders[oi].done = true;
+  var allDone = c.orders.every(function(o){ return o.done; });
+  var tip = Math.round(foodPrice(it.chain,it.lv) * 0.6 * clamp(c.patience/c.maxPatience,0,1) * (c.vip?3:1));
+  var earn = foodPrice(it.chain,it.lv) + tip + (allDone && c.orders.length>1 ? 15 : 0);
+  S.coins += earn; S.score += earn*2;
+  if(S.tutorial===3) S.tutorial = 0;
+  floatText(fromIdx, "+"+earn+" 金币", "#ffd34d");
+  burst(fromIdx, ["#ffd34d","#ffb52e","#fff3da"]);
+  sfx("serve"); setTimeout(function(){ sfx("coin"); },180);
+  if(allDone){
+    S.served++;
+    toast(c.type.name+"："+pick(PRAISE)+(tip>0 ? "（小费 +"+tip+"）" : ""));
+    S.customers[ci] = newCustomer(S.params);
+  }else{
+    var left = c.orders.filter(function(o){ return !o.done; })
+      .map(function(o){ return foodName(o.chain,o.lv); }).join(" + ");
+    toast(c.type.name+"先吃上了，还差「"+left+"」，抓紧！");
+  }
+  renderAll();
+  checkWin();
+  return true;
+}
+function recycle(fromIdx){
+  var it = S.board[fromIdx];
+  if(!it || it.obstacle) return false;
+  snapshot(); touch();
+  var gain = Math.max(1, Math.round(foodPrice(it.chain,it.lv)*0.35));
+  S.board[fromIdx]=null; selected=null; S.coins+=gain; S.combo=0; S.comboUntil=0;
+  renderAll(); floatText(fromIdx, "回收 +"+gain);
+  sfx("coin"); toast("「"+foodName(it.chain,it.lv)+"」回收，+"+gain+" 金币");
+  return true;
+}
+function checkWin(){
+  if(S.endless || S.served < S.params.goal) return;
+  S.won = true; S.over = true;
+  var bonus = 30 + S.hearts*20 + S.level*5;
+  S.coins += bonus; S.score += bonus*2;
+  renderHUD(); sfx("win");
+  var stars = S.hearts>=3 ? 3 : S.hearts===2 ? 2 : 1;
+  var starHtml = "";
+  for(var i=0;i<3;i++) starHtml += '<span class="'+(i<stars?"":"off")+'">★</span>';
+  openModal(
+    '<h2>收摊啦，好评如潮</h2><p class="sub">第 '+S.level+' 关完成 · 招待 '+S.served+' 位食客 · 合成 '+S.merges+' 次 · 用时 '+fmtTime(S.elapsed)+'</p>'
+    + (S.level<50 ? '<p style="text-align:center;color:#b94a2e;font-weight:800">下一关更忙：'+(function(){ var p=levelParams(S.level+1,false); return p.queue+' 人排队 · '+p.chains.length+' 条链 · 目标 '+p.goal+' 位'; })()+'</p>' : '')
+    + '<div class="stars">'+starHtml+'</div>'
+    + '<p style="text-align:center">通关奖励 <b>'+bonus+'</b> 金币，当前共 <b>'+S.coins+'</b> 金币，得分 <b>'+S.score+'</b></p>'
+    + '<div class="btns">'
+    + (S.level<50 ? '<button class="big-btn" id="m-next" type="button">下一关（第 '+(S.level+1)+' 关）</button>'
+                  : '<button class="big-btn" id="m-next" type="button">进入无尽模式</button>')
+    + '<button class="ghost-btn" id="m-replay" type="button">重玩本关</button>'
+    + '<button class="ghost-btn" id="m-levels" type="button">选关</button></div>'
+  );
+  $("m-next").onclick = function(){ closeModal(); if(S.level<50) startLevel(S.level+1,false,true); else startLevel(50,true,true); };
+  $("m-replay").onclick = function(){ closeModal(); startLevel(S.level,false,true); };
+  $("m-levels").onclick = function(){ openLevels(); };
+}
+function gameOver(){
+  S.over = true; sfx("lose");
+  openModal(
+    '<h2>口碑告急，提前收摊</h2><p class="sub">'+(S.endless?"无尽模式":"第 "+S.level+" 关")+' · 招待了 '+S.served+' 位食客</p>'
+    + '<p style="text-align:center">三位食客等太久离开了。记住：先看订单种类再取材，<br>急单优先、高峰期前备好菜，台面满了就回收低级食材。</p>'
+    + '<div class="btns"><button class="big-btn" id="m-retry" type="button">重新开张</button>'
+    + '<button class="ghost-btn" id="m-levels2" type="button">选关</button></div>'
+  );
+  $("m-retry").onclick = function(){ closeModal(); startLevel(S.level, S.endless, true); };
+  $("m-levels2").onclick = function(){ openLevels(); };
+}
+
+/* ================= 点选操作（拖拽的等价路径） ================= */
+function onCellTap(idx){
+  if(S.paused || S.over) return;
+  ensureAudio();
+  if(selected===null){
+    var it = S.board[idx];
+    if(it && !it.obstacle){ selected = idx; renderBoard(); }
+    return;
+  }
+  if(selected===idx){ selected=null; renderBoard(); return; }
+  var from = selected;
+  if(tryMergeOrMove(from, idx)) return;
+  selected = null; renderBoard();
+}
+function onCustomerTap(id){
+  if(S.paused || S.over || selected===null) return;
+  ensureAudio();
+  if(serve(selected, id)) return;
+  renderBoard();
+}
+
+/* ================= 拖拽 ================= */
+function attachDrag(el, idx){
+  el.addEventListener("pointerdown", function(ev){
+    if(S.paused || S.over) return;
+    ensureAudio();
+    ev.preventDefault();
+    var startX=ev.clientX, startY=ev.clientY, dragging=false, ghost=null, longTimer=null, longFired=false;
+    var rect = el.getBoundingClientRect();
+    longTimer = setTimeout(function(){
+      if(!dragging){ longFired=true; var it=S.board[idx]; openCodex(it?it.chain:null, it?it.lv:null); }
+    }, 560);
+    function clearMarks(){
+      document.querySelectorAll(".drop-ok").forEach(function(n){ n.classList.remove("drop-ok"); });
+    }
+    function targetAt(x,y){
+      var n = document.elementFromPoint(x,y);
+      if(!n) return null;
+      var cust = n.closest("[data-customer]");
+      if(cust) return {kind:"customer", id:+cust.dataset.customer, el:cust};
+      var bin = n.closest("[data-bin]");
+      if(bin) return {kind:"bin", el:bin};
+      var cell = n.closest("[data-cell]");
+      if(cell) return {kind:"cell", idx:+cell.dataset.cell, el:cell};
+      return null;
+    }
+    function move(e){
+      var dx=e.clientX-startX, dy=e.clientY-startY;
+      if(!dragging && Math.hypot(dx,dy)>7){
+        dragging=true; clearTimeout(longTimer);
+        ghost = el.cloneNode(true);
+        ghost.className = el.className.replace(" selected","") + " drag-ghost";
+        ghost.style.width = rect.width+"px"; ghost.style.height = rect.height+"px";
+        document.body.appendChild(ghost);
+        el.style.opacity = ".35";
+      }
+      if(dragging && ghost){
+        ghost.style.left = e.clientX+"px"; ghost.style.top = e.clientY+"px";
+        clearMarks();
+        var t = targetAt(e.clientX,e.clientY);
+        if(t && !(t.kind==="cell" && t.idx===idx)) t.el.classList.add("drop-ok");
+      }
+    }
+    function up(e){
+      document.removeEventListener("pointermove",move);
+      document.removeEventListener("pointerup",up);
+      document.removeEventListener("pointercancel",up);
+      clearTimeout(longTimer); clearMarks();
+      if(ghost) ghost.remove();
+      el.style.opacity = "";
+      if(longFired) return;
+      if(!dragging){ onCellTap(idx); return; }
+      var t = targetAt(e.clientX,e.clientY);
+      if(!t || (t.kind==="cell" && t.idx===idx)){ renderBoard(); return; }
+      if(t.kind==="customer"){ if(!serve(idx,t.id)) renderBoard(); }
+      else if(t.kind==="bin"){ recycle(idx); }
+      else { if(!tryMergeOrMove(idx,t.idx)) renderBoard(); }
+    }
+    document.addEventListener("pointermove",move);
+    document.addEventListener("pointerup",up);
+    document.addEventListener("pointercancel",up);
+  });
+}
+
+/* ================= 提示 ================= */
+function hint(){
+  if(S.paused || S.over) return;
+  ensureAudio(); touch();
+  if(S.freeHints>0){ S.freeHints--; }
+  else if(S.coins>=8){ S.coins-=8; toast("提示花了 8 金币"); }
+  else { toast("提示要 8 金币，先上菜赚钱吧"); sfx("error"); return; }
+  renderHUD();
+  /* 优先：能直接上菜的 */
+  for(var i=0;i<CELLS;i++){
+    var c=S.board[i]; if(!c || c.obstacle) continue;
+    var wanted = S.customers.some(function(x){
+      return x.orders.some(function(o){ return !o.done && o.chain===c.chain && o.lv===c.lv; });
+    });
+    if(wanted){
+      var n=document.querySelector('[data-idx="'+i+'"]');
+      if(n){ n.classList.add("hint"); setTimeout(function(){ n.classList.remove("hint"); },1800); }
+      toast("这份「"+foodName(c.chain,c.lv)+"」正好有食客在等，拖过去上菜");
+      return;
+    }
+  }
+  for(var a=0;a<CELLS;a++){
+    var x=S.board[a]; if(!x || x.obstacle || x.lv>=chainMax(x.chain)) continue;
+    for(var b=a+1;b<CELLS;b++){
+      var y=S.board[b];
+      if(y && !y.obstacle && y.chain===x.chain && y.lv===x.lv){
+        [a,b].forEach(function(k){
+          var n=document.querySelector('[data-idx="'+k+'"]');
+          if(n){ n.classList.add("hint"); setTimeout(function(){ n.classList.remove("hint"); },1800); }
+        });
+        toast("把两个「"+foodName(x.chain,x.lv)+"」拖到一起");
+        return;
+      }
+    }
+  }
+  var btn=$("btn-spawn"); btn.classList.add("hint");
+  setTimeout(function(){ btn.classList.remove("hint"); },1800);
+  toast(emptyCells().length ? "台面上没有能合成的，先点「取材」" : "台面满了，把用不上的拖去回收箱");
+}
+/* ================= 弹窗 ================= */
+function openModal(html){ $("modal").innerHTML = html; $("overlay").hidden = false; }
+function closeModal(){ $("overlay").hidden = true; if(S && !S.over) S.paused=false; }
+$("overlay").addEventListener("click", function(e){
+  if(e.target===$("overlay") && S && !S.over) closeModal();
+});
+function openCodex(focusChain, focusLv){
+  var sections = CHAIN_KEYS.map(function(key){
+    var c = CHAINS[key];
+    var unlocked = S.params.chains.indexOf(key)>=0;
+    var cards = c.items.slice(1).map(function(f,i){
+      var lv=i+1, got = unlocked && S.discovered[key] && S.discovered[key][lv];
+      return '<div class="codex-card'+(got?"":" locked")+(focusChain===key&&focusLv===lv?" focus":"")+'" style="background:'+CHAINS[key].tint+';border-color:'+CHAINS[key].color+'">'
+        + foodSVG(key,lv)
+        + '<div class="nm">'+(got?f.name:"？？？")+'</div>'
+        + '<div class="ds">'+(got?f.desc+"<br>售价 "+f.price+" 金币"
+            : unlocked ? "两个 "+c.items[lv-1].name+" 合成解锁"
+            : "第 "+c.unlock+" 关解锁本链")+'</div></div>';
+    }).join("");
+    return '<div class="codex-chain"><span class="chain-tag" style="background:'+c.color+'">'+c.tag+'</span>'
+      + c.label+'链 <small>'+(unlocked ? "两个相同拖到一起逐级合成" : "第 "+c.unlock+" 关解锁")+'</small></div>'
+      + '<div class="codex-grid">'+cards+'</div>';
+  }).join("");
+  openModal('<h2>合味图鉴</h2><p class="sub">五条链各自合成、各自接单：面食 · 烧烤 · 饮品 · 小丸子 · 炸串</p>'
+    + sections
+    + '<div class="btns"><button class="big-btn" id="m-close" type="button">继续摆摊</button></div>');
+  S.paused = true;
+  $("m-close").onclick = closeModal;
+}
+function openLevels(){
+  var btns = "";
+  for(var lv=1;lv<=50;lv++){
+    var p = levelParams(lv,false);
+    var tag = lv===1 ? "教学" : lv<=4 ? "爬坡" : lv<=9 ? "忙碌" : lv<=19 ? "火爆" : "地狱夜市";
+    btns += '<button class="level-btn'+(!S.endless&&S.level===lv?" cur":"")+'" data-lv="'+lv+'" type="button">'
+      + lv + '<small>'+tag+' · '+p.queue+'人排队 · '+p.chains.length+'条链</small></button>';
+  }
+  openModal('<h2>选择关卡</h2><p class="sub">教学只有第 1 关 · 第 2 关起食客变多、耐心变短 · 烧烤2关/饮品3关/小丸子4关/炸串5关解锁 · 急单、双份单、高峰期、杂物依次登场</p>'
+    + '<div class="level-grid">'+btns+'</div>'
+    + '<div class="btns"><button class="big-btn" id="m-endless" type="button">无尽模式</button>'
+    + '<button class="ghost-btn" id="m-close2" type="button">返回</button></div>');
+  S.paused = true;
+  $("modal").querySelectorAll("[data-lv]").forEach(function(b){
+    b.onclick = function(){ closeModal(); startLevel(+b.dataset.lv,false,true); };
+  });
+  $("m-endless").onclick = function(){ closeModal(); startLevel(50,true,true); };
+  $("m-close2").onclick = closeModal;
+}
+function openHelp(){
+  openModal('<h2>怎么玩</h2><p class="sub">夜市摆摊，五条链两两合成，招牌迎客</p>'
+    + '<ul class="help-list">'
+    + '<li><b>五条合成链</b>：面食、烧烤（2关解锁）、饮品（3关）、章鱼小丸子（4关）、炸串（5关）。同链同级两个拖到一起升级，食客会点不同种类的菜，先看订单再动手；认不清哪样吃食，长按它看图鉴。</li>'
+    + '<li><b>取材</b>：点「取材」（或空格），按钮会预告下一份是什么种类；备料有短暂冷却，别无脑连点把台面塞满。</li>'
+    + '<li><b>上菜</b>：把菜拖给订单相同的食客。越快小费越多；<b>急单</b>耐心只有一半但小费×3；<b>双份单</b>要上齐两样才算招待完。</li>'
+    + '<li><b>高峰期</b>：第 3 关起不定时来袭，食客耐心掉速翻倍，提前备好菜。</li>'
+    + '<li><b>连击</b>：6 秒内连续合成攒连击加分，回收或食客离开会断连。</li>'
+    + '<li><b>容错有限</b>：每关撤销只有 3 次（教学关 5 次），免费提示 2 次，之后每次 8 金币。</li>'
+    + '<li><b>回收</b>：台面满了把用不上的拖进回收箱换金币腾格子；食客耐心耗尽离开，丢一颗口碑心，三颗丢完提前收摊。</li>'
+    + '<li><b>存档</b>：点「存档」复制存档码，换设备或下次打开粘贴即可恢复。</li>'
+    + '</ul><div class="btns"><button class="big-btn" id="m-close3" type="button">开摊！</button></div>');
+  S.paused = true;
+  $("m-close3").onclick = closeModal;
+}
+function openPause(){
+  S.paused = true;
+  openModal('<h2>歇一会儿</h2><p class="sub">食客的耐心已经暂停，放心去忙</p>'
+    + '<div class="btns"><button class="big-btn" id="m-resume" type="button">继续摆摊</button>'
+    + '<button class="ghost-btn" id="m-help2" type="button">玩法说明</button>'
+    + '<button class="ghost-btn" id="m-save2" type="button">存档 / 读档</button></div>');
+  $("m-resume").onclick = closeModal;
+  $("m-help2").onclick = openHelp;
+  $("m-save2").onclick = openSave;
+}
+/* 存档码：断点恢复（跨设备/重开页面粘贴恢复） */
+function encodeSave(){
+  var data = {v:2, level:S.level, endless:S.endless, board:S.board, customers:S.customers,
+    coins:S.coins, score:S.score, served:S.served, hearts:S.hearts, combo:S.combo,
+    merges:S.merges, discovered:S.discovered, undoCharges:S.undoCharges,
+    freeHints:S.freeHints, elapsed:S.elapsed, nextSpawn:S.nextSpawn, uid:uid};
+  return btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+}
+function decodeSave(code){
+  var data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+  if(!data || (data.v!==1 && data.v!==2) || !Array.isArray(data.board)
+     || (data.board.length!==CELLS && data.board.length!==24)
+     || !Array.isArray(data.customers) || !data.customers.length) throw new Error("bad");
+  if(data.board.length===24){ /* 旧版 6 列棋盘 -> 新版 5 列 */
+    var moved = new Array(CELLS).fill(null), overflow = [];
+    data.board.forEach(function(c,idx){
+      if(!c) return;
+      var r = Math.floor(idx/6), col = idx%6;
+      if(col<COLS && !moved[r*COLS+col]) moved[r*COLS+col] = c; else overflow.push(c);
+    });
+    overflow.forEach(function(c){
+      var free = moved.indexOf(null);
+      if(free>=0) moved[free] = c;
+    });
+    data.board = moved;
+  }
+  /* 兼容旧版存档（只有面食链、单订单） */
+  data.board.forEach(function(c){
+    if(!c || c.obstacle) return;
+    if(!c.chain) c.chain = "noodle";
+    if(!CHAINS[c.chain] || !(c.lv>=1 && c.lv<=chainMax(c.chain))) throw new Error("bad");
+  });
+  data.customers.forEach(function(c){
+    /* 食客类型只认白名单，存档码里的自定义字段一律丢弃，防止注入 */
+    var known = c.type && CUSTOMER_TYPES.filter(function(t){ return t.name===c.type.name; })[0];
+    if(!known) throw new Error("bad");
+    c.type = known;
+    c.vip = !!c.vip;
+    if(!c.orders && c.order) c.orders = [{chain:"noodle", lv:c.order, done:false}];
+    if(!Array.isArray(c.orders) || !c.orders.length) throw new Error("bad");
+    c.orders.forEach(function(o){
+      if(!CHAINS[o.chain] || !(o.lv>=2 && o.lv<=chainMax(o.chain))) throw new Error("bad");
+      o.done = !!o.done;
+    });
+    c.patience = clamp(+c.patience||60, 5, 300);
+    c.maxPatience = Math.max(c.patience, +c.maxPatience||c.patience);
+  });
+  return data;
+}
+function openSave(){
+  S.paused = true;
+  openModal('<h2>存档 / 读档</h2><p class="sub">复制存档码保存进度；把存档码粘贴回来即可恢复关卡、金币与订单</p>'
+    + '<textarea class="savebox" id="save-text" aria-label="存档码"></textarea>'
+    + '<div class="btns"><button class="big-btn" id="m-copy" type="button">生成并复制存档码</button>'
+    + '<button class="ghost-btn" id="m-load" type="button">用上面的码读档</button>'
+    + '<button class="ghost-btn" id="m-close4" type="button">返回</button></div>');
+  $("m-copy").onclick = function(){
+    var code = encodeSave();
+    $("save-text").value = code;
+    $("save-text").select();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(
+        function(){ toast("存档码已复制，收好它就能随时恢复"); },
+        function(){ toast("已生成存档码，长按上方文本复制"); });
+    }else toast("已生成存档码，长按上方文本复制");
+  };
+  $("m-load").onclick = function(){
+    try{
+      var d = decodeSave($("save-text").value);
+      S = { level:clamp(d.level||1,1,50), endless:!!d.endless, board:d.board, customers:d.customers,
+        coins:+d.coins||0, score:+d.score||0, served:+d.served||0, hearts:clamp(d.hearts||3,1,3),
+        combo:+d.combo||0, comboUntil:0, merges:+d.merges||0,
+        discovered:d.discovered && d.discovered.noodle ? d.discovered : {noodle:{1:true,2:true}},
+        undoCharges: d.undoCharges!=null ? clamp(d.undoCharges,0,9) : 3,
+        freeHints: d.freeHints!=null ? clamp(d.freeHints,0,9) : 2,
+        elapsed:+d.elapsed||0, spawnReadyAt:0, nextSpawn:d.nextSpawn||null,
+        rushUntil:0, nextRushAt:Infinity, rushActive:false,
+        paused:false, over:false, won:false, tutorial:0, startedAt:Date.now(), spawns:0 };
+      S.params = levelParams(S.level, S.endless);
+      if(S.params.rush) S.nextRushAt = S.elapsed + 42;
+      if(!S.nextSpawn || !CHAINS[S.nextSpawn.chain] || !(S.nextSpawn.lv>=1 && S.nextSpawn.lv<=2)) S.nextSpawn = rollSpawn();
+      uid = Math.max(uid, +d.uid||1);
+      undoStack=[]; selected=null;
+      closeModal(); renderAll();
+      toast("读档成功，继续摆摊！");
+    }catch(e){ toast("这个存档码不对，检查一下有没有复制完整"); sfx("error"); }
+  };
+  $("m-close4").onclick = closeModal;
+}
+/* ================= 计时与帧率 ================= */
+setInterval(function(){
+  if(!S || S.paused || S.over || !$("overlay").hidden) return;
+  S.elapsed += 0.25;
+  /* 高峰期：第 3 关起周期来袭，耐心掉速 1.8 倍，持续 15 秒 */
+  if(S.params.rush && !S.rushActive && S.elapsed >= S.nextRushAt){
+    S.rushActive = true;
+    S.rushUntil = S.elapsed + 15;
+    toast("🔥 高峰期！食客耐心掉得飞快！");
+    sfx("error");
+  }
+  if(S.rushActive && S.elapsed >= S.rushUntil){
+    S.rushActive = false;
+    S.nextRushAt = S.elapsed + rand(45,65);
+    toast("高峰期过去了，喘口气");
+  }
+  if(S.combo>0 && S.elapsed > S.comboUntil) S.combo = 0;
+  var drain = 0.25 * (S.rushActive ? 1.8 : 1);
+  var lost=false;
+  S.customers.forEach(function(c,i){
+    c.patience -= drain;
+    if(c.patience<=0){
+      lost=true;
+      S.hearts--; S.combo=0; S.comboUntil=0;
+      toast(c.type.name+"等太久，先走了…口碑 -1（还剩 "+Math.max(0,S.hearts)+" 颗心）");
+      sfx("error");
+      S.customers[i] = newCustomer(S.params);
+    }
+  });
+  renderQueue();
+  renderHUD();
+  if(lost && S.hearts<=0) gameOver();
+}, 250);
+var fpsFrames=0, fpsLast=performance.now();
+function fpsLoop(now){
+  fpsFrames++;
+  if(now-fpsLast>=1000){
+    var fps = Math.round(fpsFrames*1000/(now-fpsLast));
+    $("fps").textContent = fps+" FPS";
+    lowFps = fps<30;
+    fpsFrames=0; fpsLast=now;
+  }
+  requestAnimationFrame(fpsLoop);
+}
+requestAnimationFrame(fpsLoop);
+
+/* 切后台自动暂停，回来进度原样 */
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden && S && !S.over && !S.paused){
+    S.paused = true;
+    openModal('<h2>已自动暂停</h2><p class="sub">切后台期间食客不会离开，进度、金币、订单都还在</p>'
+      + '<div class="btns"><button class="big-btn" id="m-back" type="button">回来继续摆摊</button></div>');
+    $("m-back").onclick = closeModal;
+  }
+});
+
+/* ================= 背景装饰 ================= */
+(function decorate(){
+  var stars = $("stars"), html="";
+  for(var i=0;i<70;i++){
+    html += '<span class="star" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*46)
+      +'%;animation-delay:'+(Math.random()*2.4)+'s"></span>';
+  }
+  stars.innerHTML = html;
+  var colors=["#e2483d","#ffb52e","#e86a92","#57c785","#57b8d6"];
+  var svg='<svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">';
+  svg += '<path d="M0 4 Q 300 52 600 26 T 1200 8" fill="none" stroke="rgba(255,230,190,.5)" stroke-width="2"/>';
+  for(var j=0;j<11;j++){
+    var x=60+j*108, y=22+Math.sin(j/10*Math.PI)*20, c=colors[j%colors.length];
+    svg += '<g class="lantern" style="animation-delay:'+(j*0.28)+'s">'
+      + '<line x1="'+x+'" y1="'+(y-14)+'" x2="'+x+'" y2="'+y+'" stroke="rgba(255,230,190,.6)" stroke-width="2"/>'
+      + '<ellipse cx="'+x+'" cy="'+(y+15)+'" rx="15" ry="17" fill="'+c+'"/>'
+      + '<ellipse cx="'+x+'" cy="'+(y+15)+'" rx="8" ry="16" fill="rgba(255,255,255,.22)"/>'
+      + '<rect x="'+(x-6)+'" y="'+(y-3)+'" width="12" height="4" rx="2" fill="#8a5a33"/>'
+      + '<path d="M'+x+' '+(y+32)+'v9" stroke="#ffb52e" stroke-width="2.4" stroke-linecap="round"/></g>';
+  }
+  svg += '</svg>';
+  $("lanterns").innerHTML = svg;
+  /* 摊位蒸汽 */
+  var wrap = $("board-wrap");
+  for(var k=0;k<4;k++){
+    var s=document.createElement("span"); s.className="steam";
+    s.style.left=(14+k*24)+"%"; s.style.top="-8px"; s.style.animationDelay=(k*0.6)+"s";
+    wrap.appendChild(s);
+  }
+})();
+
+/* ================= 绑定 ================= */
+$("btn-undo").innerHTML = ICONS.undo;
+$("btn-codex").innerHTML = ICONS.book;
+$("btn-levels").innerHTML = ICONS.flag;
+$("btn-pause").innerHTML = ICONS.pause;
+$("btn-sound").innerHTML = ICONS.soundOn;
+$("btn-hint").innerHTML = ICONS.bulb;
+$("btn-help").innerHTML = ICONS.help;
+$("btn-save").innerHTML = ICONS.save;
+$("btn-restart").innerHTML = ICONS.restart;
+
+$("btn-spawn").addEventListener("click", spawn);
+$("btn-undo").addEventListener("click", function(){ ensureAudio(); undo(); });
+$("btn-codex").addEventListener("click", function(){ ensureAudio(); openCodex(null,null); });
+$("btn-levels").addEventListener("click", function(){ ensureAudio(); openLevels(); });
+$("btn-pause").addEventListener("click", function(){ ensureAudio(); openPause(); });
+$("btn-hint").addEventListener("click", hint);
+$("btn-help").addEventListener("click", function(){ ensureAudio(); openHelp(); });
+$("btn-save").addEventListener("click", function(){ ensureAudio(); openSave(); });
+$("btn-restart").addEventListener("click", function(){
+  ensureAudio();
+  openModal('<h2>重新开张？</h2><p class="sub">本关进度会清零，金币和得分保留</p>'
+    + '<div class="btns"><button class="big-btn" id="m-yes" type="button">重新开张</button>'
+    + '<button class="ghost-btn" id="m-no" type="button">继续这局</button></div>');
+  S.paused = true;
+  $("m-yes").onclick = function(){ closeModal(); startLevel(S.level, S.endless, true); };
+  $("m-no").onclick = closeModal;
+});
+$("btn-sound").addEventListener("click", function(){
+  soundOn = !soundOn;
+  $("btn-sound").innerHTML = soundOn ? ICONS.soundOn : ICONS.soundOff;
+  if(soundOn){ ensureAudio(); sfx("coin"); }
+  toast(soundOn ? "音效开" : "音效关");
+});
+$("bin").addEventListener("click", function(){
+  if(selected!==null){ ensureAudio(); recycle(selected); }
+  else toast("先点选一份菜，再点回收箱；或直接拖进来");
+});
+$("tut-skip").addEventListener("click", function(){ S.tutorial=0; renderTutorial(); });
+document.addEventListener("keydown", function(e){
+  if(e.code==="Space" && $("overlay").hidden){ e.preventDefault(); spawn(); }
+  else if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); undo(); }
+  else if(e.key==="Escape" && !$("overlay").hidden && S && !S.over) closeModal();
+});
+
+startLevel(1,false,false);
+</script>
+</body>
+</html>
